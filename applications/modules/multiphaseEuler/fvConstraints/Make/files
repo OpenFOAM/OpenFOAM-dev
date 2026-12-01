@@ -1,3 +1,4 @@
 limitGroupSurfaceAreaVolumeRatio/limitGroupSurfaceAreaVolumeRatio.C
+porousEquilibriumVelocity/porousEquilibriumVelocity.C
 
 LIB = $(FOAM_LIBBIN)/libmultiphaseEulerFvConstraints
