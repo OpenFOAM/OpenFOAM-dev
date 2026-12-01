@@ -76,9 +76,6 @@ class zonal
 {
     // Private Data
 
-        //- Face-flux field used by the base and zone schemes
-        const surfaceScalarField& faceFlux_;
-
         //- The base interpolation scheme
         tmp<surfaceInterpolationScheme<Type>> tScheme_;
 
@@ -122,8 +119,16 @@ public:
 
         //- Return the explicit correction to the face-interpolate
         //  set to zero on the near-boundary faces where upwind is applied
-        virtual tmp<SurfaceField<Type>>
-        correction(const VolField<Type>& vf) const;
+        virtual tmp<SurfaceField<Type>> correction
+        (
+            const VolField<Type>& vf
+        ) const;
+
+        //- Return the face-interpolate of the given cell field
+        virtual tmp<SurfaceField<Type>> interpolate
+        (
+            const VolField<Type>&
+        ) const;
 
 
     // Member Operators

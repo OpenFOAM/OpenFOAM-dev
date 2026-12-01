@@ -37,7 +37,6 @@ Foam::zonal<Type>::zonal
 )
 :
     surfaceInterpolationScheme<Type>(mesh),
-    faceFlux_(faceFlux),
     tScheme_
     (
         surfaceInterpolationScheme<Type>::New
@@ -74,13 +73,32 @@ Foam::zonal<Type>::zonal
     Istream& schemeData
 )
 :
-    zonal
+    surfaceInterpolationScheme<Type>(mesh),
+    tScheme_
     (
-        mesh,
-        mesh.lookupObject<surfaceScalarField>(word(schemeData)),
-        schemeData
-    )
-{}
+        surfaceInterpolationScheme<Type>::New
+        (
+            mesh,
+            schemeData
+        )
+    ),
+    zoneSchemesDict_(schemeData),
+    zoneSchemes_(zoneSchemesDict_.size())
+{
+    label i = 0;
+    forAllConstIter(dictionary, zoneSchemesDict_, iter)
+    {
+        zoneSchemes_.set
+        (
+            i++,
+            surfaceInterpolationScheme<Type>::New
+            (
+                mesh,
+                iter().stream()
+            )
+        );
+    }
+}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
@@ -89,7 +107,7 @@ template<class Type>
 Foam::tmp<Foam::surfaceScalarField>
 Foam::zonal<Type>::weights(const VolField<Type>& vf) const
 {
-    tmp<surfaceScalarField> tw = tScheme_().weights(vf);
+    tmp<surfaceScalarField> tw(tScheme_().weights(vf).ptr());
     surfaceScalarField& w = tw.ref();
 
     const fvMesh& mesh = this->mesh();
@@ -130,7 +148,7 @@ Foam::zonal<Type>::weights(const VolField<Type>& vf) const
                         forAll(patches, pi)
                         {
                             w.boundaryFieldRef()[patches[pi]][patchFaces[pi]] =
-                                zw.boundaryField()[patches[pi]][patchFaces[pi]];
+                              zw.boundaryField()[patches[pi]][patchFaces[pi]];
                         }
                     }
                 }
@@ -169,7 +187,7 @@ Foam::zonal<Type>::correction(const VolField<Type>& vf) const
 
         if (tScheme_().corrected())
         {
-            tcorr = tScheme_().correction(vf);
+            tcorr = tScheme_().correction(vf).ptr();
         }
         else
         {
@@ -284,6 +302,65 @@ Foam::zonal<Type>::correction(const VolField<Type>& vf) const
     {
         return tmp<SurfaceField<Type>>(nullptr);
     }
+}
+
+
+template<class Type>
+Foam::tmp<Foam::SurfaceField<Type>>
+Foam::zonal<Type>::interpolate(const VolField<Type>& vf) const
+{
+    tmp<SurfaceField<Type>> tsf(tScheme_().interpolate(vf).ptr());
+    SurfaceField<Type>& sf = tsf.ref();
+
+    const fvMesh& mesh = this->mesh();
+    const faceZoneList& faceZones = mesh.faceZones();
+
+    label zsi = 0;
+    forAllConstIter(dictionary, zoneSchemesDict_, iter)
+    {
+        tmp<SurfaceField<Type>> tzsf = zoneSchemes_[zsi].interpolate(vf);
+        const SurfaceField<Type>& zsf = tzsf.ref();
+
+        forAll(faceZones, fzi)
+        {
+            const faceZone& fZone = faceZones[fzi];
+
+            if (iter().keyword().match(fZone.name()))
+            {
+                forAll(fZone, fi)
+                {
+                    const label facei = fZone[fi];
+
+                    if (mesh.isInternalFace(facei))
+                    {
+                        sf[facei] = zsf[facei];
+                    }
+                    else
+                    {
+                        const label bFacei = facei - mesh.nInternalFaces();
+                        const labelUList patches
+                        (
+                            mesh.polyBFacePatches()[bFacei]
+                        );
+                        const labelUList patchFaces
+                        (
+                            mesh.polyBFacePatchFaces()[bFacei]
+                        );
+
+                        forAll(patches, pi)
+                        {
+                            sf.boundaryFieldRef()[patches[pi]][patchFaces[pi]] =
+                              zsf.boundaryField()[patches[pi]][patchFaces[pi]];
+                        }
+                    }
+                }
+            }
+        }
+
+        zsi++;
+    }
+
+    return tsf;
 }
 
 
