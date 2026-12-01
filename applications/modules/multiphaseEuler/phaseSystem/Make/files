@@ -83,6 +83,7 @@ interfacialModels/dragModels/IshiiZuber/IshiiZuber.C
 interfacialModels/dragModels/AttouFerschneider/AttouFerschneider.C
 interfacialModels/dragModels/aerosolDrag/aerosolDrag.C
 interfacialModels/dragModels/timeScaleFilteredDrag/timeScaleFilteredDrag.C
+interfacialModels/dragModels/Darcy/Darcy.C
 
 interfacialModels/swarmCorrections/swarmCorrection/swarmCorrection.C
 interfacialModels/swarmCorrections/swarmCorrection/swarmCorrectionNew.C
