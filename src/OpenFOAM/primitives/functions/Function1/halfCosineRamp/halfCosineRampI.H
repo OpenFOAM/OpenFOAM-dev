@@ -61,7 +61,7 @@ inline Foam::scalar Foam::Function1s::halfCosineRamp::integral
 
     return
         0.5*(l2 - l1 - (sin(pi*l2) - sin(pi*l1))/pi)/dLinearRampDt()
-      + (t2 - min(t2, end()));
+      + (max(t2 - end(), 0) - max(t1 - end(), 0));
 }
 
 

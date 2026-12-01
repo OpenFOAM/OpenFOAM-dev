@@ -61,7 +61,7 @@ inline Foam::scalar Foam::Function1s::quarterSineRamp::integral
 
     return
       - (cos(piByTwo*l2) - cos(piByTwo*l1))/piByTwo/dLinearRampDt()
-      + (t2 - min(t2, end()));
+      + (max(t2 - end(), 0) - max(t1 - end(), 0));
 }
 
 

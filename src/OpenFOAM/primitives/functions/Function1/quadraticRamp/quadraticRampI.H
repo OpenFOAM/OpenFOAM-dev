@@ -53,7 +53,7 @@ inline Foam::scalar Foam::Function1s::quadraticRamp::integral
 {
     return
         (pow3(linearRamp(t2)) - pow3(linearRamp(t1)))/3/dLinearRampDt()
-      + (t2 - min(t2, end()));
+      + (max(t2 - end(), 0) - max(t1 - end(), 0));
 }
 
 

@@ -56,7 +56,7 @@ inline Foam::scalar Foam::Function1s::linearRamp::integral
 
     return
         (sqr(l2) - sqr(l1))/2/dLinearRampDt()
-      + (t2 - min(t2, end()));
+      + (max(t2 - end(), 0) - max(t1 - end(), 0));
 }
 
 
