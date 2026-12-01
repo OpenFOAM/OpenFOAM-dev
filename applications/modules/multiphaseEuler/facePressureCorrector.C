@@ -72,8 +72,9 @@ void Foam::solvers::multiphaseEuler::facePressureCorrector()
             const phaseModel& phase = movingPhases[movingPhasei];
             const volScalarField& alpha = phase;
 
-            const volScalarField A
-            (
+            volScalarField A(UEqns[phase.index()].A());
+
+            A +=
                 byDt
                 (
                     eval
@@ -81,9 +82,7 @@ void Foam::solvers::multiphaseEuler::facePressureCorrector()
                         max(alpha.oldTime(), phase.residualAlpha())
                        *phase.rho().oldTime()
                     )
-                )
-              + UEqns[phase.index()].A()
-            );
+                );
 
             if (fluid.implicitPhasePressure())
             {
@@ -245,19 +244,17 @@ void Foam::solvers::multiphaseEuler::facePressureCorrector()
                 phiHs.set
                 (
                     movingPhasei,
+                    fvc::flux(UEqns[phase.index()].H())
+                  + fvc::interpolate
                     (
-                       fvc::interpolate
-                       (
-                           max(alpha.oldTime(), phase.residualAlpha())
-                          *phase.rho().oldTime()
-                       )
-                      *byDt
-                       (
-                           phase.Uf().valid()
-                         ? (mesh.Sf() & phase.Uf()().oldTime())
-                         : MRF.absolute(phase.phi()().oldTime())
-                       )
-                     + fvc::flux(UEqns[phase.index()].H())
+                        max(alpha.oldTime(), phase.residualAlpha())
+                       *phase.rho().oldTime()
+                    )
+                   *byDt
+                    (
+                        phase.Uf().valid()
+                      ? (mesh.Sf() & phase.Uf()().oldTime())
+                      : MRF.absolute(phase.phi()().oldTime())
                     )
                 );
 

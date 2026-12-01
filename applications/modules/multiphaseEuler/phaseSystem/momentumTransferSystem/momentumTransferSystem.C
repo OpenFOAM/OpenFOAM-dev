@@ -629,7 +629,7 @@ void Foam::momentumTransferSystem::invADVs
                     )*Kd
                 );
 
-                const surfaceScalarField Kdijf(fvc::interpolate(Kdij));
+                const surfaceScalarField Kdijf(fvc::interpolate(Kdij, Kd.io()));
 
                 invADVs[i][i] += Kdij;
                 invADVfs[i][i] += Kdijf;
@@ -1167,7 +1167,7 @@ void Foam::momentumTransferSystem::dragCorrs
 
     forAllConstIter(KdTable, Kds_, KdIter)
     {
-        const volScalarField& K(*KdIter());
+        const volScalarField& Kd(*KdIter());
         const phaseInterface interface(fluid_, KdIter.key());
 
         forAllConstIter(phaseInterface, interface, iter)
@@ -1180,19 +1180,24 @@ void Foam::momentumTransferSystem::dragCorrs
 
             if (i != -1)
             {
-                const volScalarField K1
+                const volScalarField Kdij
                 (
                     (
                         otherPhase.alpha()
                        /max(otherPhase.alpha(), otherPhase.residualAlpha())
-                    )*K
+                    )*Kd
                 );
 
                 addField
                 (
                     i,
                     IOobject::groupName("dragCorr", phase.name()),
-                    K1*(j == -1 ? eval(-Uphis[i]) : eval(Uphis[j] - Uphis[i])),
+                    Kdij
+                   *(
+                        j == -1
+                      ? eval(-Uphis[i])
+                      : eval(Uphis[j] - Uphis[i])
+                    ),
                     dragCorrs
                 );
 
@@ -1200,7 +1205,7 @@ void Foam::momentumTransferSystem::dragCorrs
                 (
                     i,
                     IOobject::groupName("dragCorrf", phase.name()),
-                    fvc::interpolate(K1)
+                    fvc::interpolate(Kdij, Kd.io())
                    *(
                        j == -1
                      ? eval(-phase.phi())

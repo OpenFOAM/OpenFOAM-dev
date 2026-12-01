@@ -77,19 +77,17 @@ void Foam::solvers::multiphaseEuler::cellPressureCorrector()
             const phaseModel& phase = movingPhases[movingPhasei];
             const volScalarField& alpha = phase;
 
-            As.set
-            (
-                movingPhasei,
-                UEqns[phase.index()].A()
-              + byDt
+            As.set(movingPhasei, UEqns[phase.index()].A());
+
+            As[movingPhasei] +=
+                byDt
                 (
                     eval
                     (
                         max(phase.residualAlpha() - alpha, scalar(0))
                        *phase.rho()
                     )
-                )
-            );
+                );
 
             if (fluid.implicitPhasePressure())
             {
@@ -231,11 +229,10 @@ void Foam::solvers::multiphaseEuler::cellPressureCorrector()
                 const phaseModel& phase = movingPhases[movingPhasei];
                 const volScalarField& alpha = phase;
 
-                Hs.set
-                (
-                    movingPhasei,
-                    UEqns[phase.index()].H()
-                  + byDt
+                Hs.set(movingPhasei, UEqns[phase.index()].H());
+
+                Hs[movingPhasei] +=
+                    byDt
                     (
                         eval
                         (
@@ -243,8 +240,7 @@ void Foam::solvers::multiphaseEuler::cellPressureCorrector()
                            *phase.rho()
                         )
                     )
-                   *phase.U()().oldTime()
-                );
+                   *phase.U()().oldTime();
 
                 if (HVms.set(movingPhasei))
                 {
@@ -304,11 +300,10 @@ void Foam::solvers::multiphaseEuler::cellPressureCorrector()
                 const phaseModel& phase = movingPhases[movingPhasei];
                 const volScalarField& alpha = phase;
 
-                Hs.set
-                (
-                    movingPhasei,
-                    UEqns[phase.index()].H()
-                  + byDt
+                Hs.set(movingPhasei, UEqns[phase.index()].H());
+
+                Hs[movingPhasei] +=
+                    byDt
                     (
                         eval
                         (
@@ -316,8 +311,7 @@ void Foam::solvers::multiphaseEuler::cellPressureCorrector()
                            *phase.rho()
                         )
                     )
-                   *phase.U()().oldTime()
-                );
+                   *phase.U()().oldTime();
 
                 if (HVms.set(movingPhasei))
                 {
