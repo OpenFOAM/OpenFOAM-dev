@@ -38,6 +38,8 @@ Usage
 
         Kunz
         {
+            liquid  water;
+
             pSat    2300;   // Saturation pressure
 
             UInf    20.0;
@@ -48,6 +50,8 @@ Usage
 
         Merkle
         {
+            liquid  water;
+
             pSat    2300;   // Saturation pressure
 
             UInf    20.0;
@@ -58,6 +62,8 @@ Usage
 
         SchnerrSauer
         {
+            liquid  water;
+
             pSat    2300;   // Saturation pressure
 
             n       1.6e+13;

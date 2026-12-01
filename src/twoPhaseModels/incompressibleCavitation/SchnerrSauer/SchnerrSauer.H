@@ -38,9 +38,8 @@ Description
 Usage:
     \table
         Property | Description                    | Required | Default value
-        liquid   | Name of the liquid phase       | yes      |
         pSat     | Saturation vapor pressure      | yes      |
-        Uinf     | Free-stream velocity           | yes      |
+        liquid   | Name of the liquid phase       | yes      |
         n        | Bubble number density          | yes      |
         dNuc     | Nucleation site diameter       | yes      |
         Cv       | Vapourisation rate coefficient | yes      |
