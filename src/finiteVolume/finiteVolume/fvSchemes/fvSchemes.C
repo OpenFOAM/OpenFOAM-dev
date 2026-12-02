@@ -221,7 +221,7 @@ Foam::word Foam::fvSchemes::filterGroup(const word& name) const
         {
             found = true;
         }
-        else if (!found || !isalnum(c))
+        else if (!found || (!isalnum(c) && c != '_'))
         {
             found = false;
             *iter2++ = c;
