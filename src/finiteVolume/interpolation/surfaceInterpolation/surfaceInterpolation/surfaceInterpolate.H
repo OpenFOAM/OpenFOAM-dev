@@ -157,6 +157,30 @@ namespace fvc
     );
 
 
+    //- Interpolate field onto faces using 'interpolate(io.name())'
+    template<class Type>
+    static tmp<SurfaceField<Type>> interpolate
+    (
+        const VolField<Type>& tvf,
+        const IOobject& io
+    );
+
+    //- Interpolate tmp field onto faces using 'interpolate(io.name())'
+    template<class Type>
+    static tmp<SurfaceField<Type>> interpolate
+    (
+        const tmp<VolField<Type>>& tvf,
+        const IOobject& io
+    );
+
+    //- Interpolate expression onto faces using 'interpolate(io.name())'
+    template<class Expression, class = EnableIfExpression<Expression>>
+    inline auto interpolate(const Expression& e, const IOobject& io)
+    {
+        return interpolate(eval(e), io);
+    }
+
+
     //- Interpolate field onto faces using 'interpolate(\<name\>)'
     template<class Type>
     static tmp<SurfaceField<Type>> interpolate
@@ -171,11 +195,13 @@ namespace fvc
         const tmp<VolField<Type>>& tvf
     );
 
+    //- Interpolate expression onto faces using 'interpolate(\<name\>)'
     template<class Expression, class = EnableIfExpression<Expression>>
     inline auto interpolate(const Expression& e)
     {
         return interpolate(eval(e));
     }
+
 
     //- Interpolate boundary field onto faces (simply a type conversion)
     template<class Type>

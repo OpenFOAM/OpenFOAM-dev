@@ -240,7 +240,8 @@ template<class Type>
 Foam::tmp<Foam::SurfaceField<Type>>
 Foam::fvc::interpolate
 (
-    const VolField<Type>& vf
+    const VolField<Type>& vf,
+    const IOobject& io
 )
 {
     if (surfaceInterpolation::debug)
@@ -251,9 +252,32 @@ Foam::fvc::interpolate
             << endl;
     }
 
-    return interpolate(vf, word("interpolate(", vf.name(), ')'));
+    return interpolate(vf, word("interpolate(", io.name(), ')'));
 }
 
+template<class Type>
+Foam::tmp<Foam::SurfaceField<Type>>
+Foam::fvc::interpolate
+(
+    const tmp<VolField<Type>>& tvf,
+    const IOobject& io
+)
+{
+    tmp<SurfaceField<Type>> tsf = interpolate(tvf(), io);
+    tvf.clear();
+    return tsf;
+}
+
+
+template<class Type>
+Foam::tmp<Foam::SurfaceField<Type>>
+Foam::fvc::interpolate
+(
+    const VolField<Type>& vf
+)
+{
+    return interpolate(vf, vf.io());
+}
 
 template<class Type>
 Foam::tmp<Foam::SurfaceField<Type>>
@@ -262,8 +286,7 @@ Foam::fvc::interpolate
     const tmp<VolField<Type>>& tvf
 )
 {
-    tmp<SurfaceField<Type>> tsf =
-        interpolate(tvf());
+    tmp<SurfaceField<Type>> tsf = interpolate(tvf());
     tvf.clear();
     return tsf;
 }
