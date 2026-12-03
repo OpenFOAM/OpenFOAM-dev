@@ -43,8 +43,6 @@ template<class BasicThermophysicalTransportModel>
 void MaxwellStefan<BasicThermophysicalTransportModel>::
 transformDiffusionCoefficient() const
 {
-    const label d = this->thermo().defaultSpecie();
-
     // Calculate the molecular weight of the mixture and the mole fractions
     scalar Wm = 0;
 
@@ -64,10 +62,10 @@ transformDiffusionCoefficient() const
     // coefficients and specie mole fractions
     forAll(X, i)
     {
-        if (i != d)
+        if (i != d_)
         {
-            A(is, is) = -X[i]*Wm/(DD(i, d)*W[d]);
-            B(is, is) = -(X[i]*Wm/W[d] + (1 - X[i])*Wm/W[i]);
+            A(is, is) = -X[i]*Wm/(DD(i, d_)*W[d_]);
+            B(is, is) = -(X[i]*Wm/W[d_] + (1 - X[i])*Wm/W[i]);
 
             // j counter for the specie sub-system without the default specie
             label js = 0;
@@ -78,16 +76,16 @@ transformDiffusionCoefficient() const
                 {
                     A(is, is) -= X[j]*Wm/(DD(i, j)*W[i]);
 
-                    if (j != d)
+                    if (j != d_)
                     {
                         A(is, js) =
-                            X[i]*(Wm/(DD(i, j)*W[j]) - Wm/(DD(i, d)*W[d]));
+                            X[i]*(Wm/(DD(i, j)*W[j]) - Wm/(DD(i, d_)*W[d_]));
 
-                        B(is, js) = X[i]*(Wm/W[j] - Wm/W[d]);
+                        B(is, js) = X[i]*(Wm/W[j] - Wm/W[d_]);
                     }
                 }
 
-                if (j != d)
+                if (j != d_)
                 {
                     js++;
                 }
@@ -110,8 +108,6 @@ template<class BasicThermophysicalTransportModel>
 void MaxwellStefan<BasicThermophysicalTransportModel>::
 transformDiffusionCoefficientFields() const
 {
-    const label d = this->thermo().defaultSpecie();
-
     // For each cell or patch face
     forAll(*(YPtrs[0]), pi)
     {
@@ -135,7 +131,7 @@ transformDiffusionCoefficientFields() const
 
         forAll(W, i)
         {
-            if (i != d)
+            if (i != d_)
             {
                 // j counter for the specie sub-system
                 // without the default specie
@@ -144,7 +140,7 @@ transformDiffusionCoefficientFields() const
                 // Map D -> DijPtrs
                 forAll(W, j)
                 {
-                    if (j != d)
+                    if (j != d_)
                     {
                         (*DijPtrs[i][j])[pi] = D_(is, js);
 
@@ -220,8 +216,6 @@ void MaxwellStefan<BasicThermophysicalTransportModel>::transform
 template<class BasicThermophysicalTransportModel>
 void MaxwellStefan<BasicThermophysicalTransportModel>::updateDii() const
 {
-    const label d = this->thermo().defaultSpecie();
-
     const PtrList<volScalarField>& Y = this->thermo().Y();
     const volScalarField& p = this->thermo().p();
     const volScalarField& T = this->thermo().T();
@@ -236,7 +230,11 @@ void MaxwellStefan<BasicThermophysicalTransportModel>::updateDii() const
     // and initialise the explicit part of the specie mass flux fields
     forAll(Y, i)
     {
-        if (i != d)
+        if
+        (
+            this->thermo().defaultSpecie() < 0
+         || i != d_
+        )
         {
             if (jexp_.set(i))
             {
@@ -281,13 +279,13 @@ void MaxwellStefan<BasicThermophysicalTransportModel>::updateDii() const
     // Accumulate the explicit part of the specie mass flux fields
     forAll(Y, j)
     {
-        if (j != d)
+        if (j != d_)
         {
             const surfaceScalarField snGradYj(fvc::snGrad(Y[j]));
 
             forAll(Y, i)
             {
-                if (i != d && i != j)
+                if (i != d_ && i != j)
                 {
                     jexp_[i] -= fvc::interpolate(rho*Dij[i][j])*snGradYj;
                 }
@@ -303,7 +301,7 @@ void MaxwellStefan<BasicThermophysicalTransportModel>::updateDii() const
 
         forAll(Y, i)
         {
-            if (i != d)
+            if (i != d_)
             {
                 jexp_[i] -= fvc::interpolate(DTFuncs_[i].value(p, T))*gradTbyT;
             }
@@ -333,6 +331,22 @@ void MaxwellStefan<BasicThermophysicalTransportModel>::updateDii() const
                 }
             }
         }
+    }
+
+    // Calculate jexp for the default specie from the sumi ji = 0 constraint
+    // if required, i.e. if the thermo mixture defaultSpecie is not set
+    if (this->thermo().defaultSpecie() < 0)
+    {
+        forAll(Y, i)
+        {
+            if (i != d_)
+            {
+                jexp_[d_] -=
+                    (jexp_[i] + BasicThermophysicalTransportModel::j(Y[i]));
+            }
+        }
+
+        jexp_[d_] -= BasicThermophysicalTransportModel::j(Y[d_]);
     }
 }
 
@@ -397,6 +411,16 @@ MaxwellStefan<BasicThermophysicalTransportModel>::MaxwellStefan
 
     TopoChangeableMeshObject(*this),
 
+    d_
+    (
+        this->thermo().defaultSpecie() < 0
+      ? this->thermo().species()
+        [
+            this->typeDict().template lookup<word>("defaultSpecie")
+        ]
+      : this->thermo().defaultSpecie()
+    ),
+
     DFuncs_(this->thermo().species().size()),
 
     DTFuncs_
@@ -419,13 +443,6 @@ MaxwellStefan<BasicThermophysicalTransportModel>::MaxwellStefan
     invA(A.m()),
     D_(W.size())
 {
-    if (this->thermo().defaultSpecie() < 0)
-    {
-        FatalErrorInFunction
-           << "Required defaultSpecie not specified"
-           << exit(FatalError);
-    }
-
     // Set the molecular weights of the species
     forAll(W, i)
     {
@@ -612,8 +629,6 @@ MaxwellStefan<BasicThermophysicalTransportModel>::q() const
         )
     );
 
-    const label d = this->thermo().defaultSpecie();
-
     const PtrList<volScalarField>& Y = this->thermo().Y();
     const volScalarField& p = this->thermo().p();
     const volScalarField& T = this->thermo().T();
@@ -650,7 +665,7 @@ MaxwellStefan<BasicThermophysicalTransportModel>::q() const
 
         forAll(Y, i)
         {
-            if (i != d)
+            if (i != d_)
             {
                 const volScalarField hi(this->thermo().hsi(i, p, T));
 
@@ -663,7 +678,7 @@ MaxwellStefan<BasicThermophysicalTransportModel>::q() const
         }
 
         {
-            const label i = d;
+            const label i = d_;
 
             const volScalarField hi(this->thermo().hsi(i, p, T));
 
@@ -692,8 +707,6 @@ tmp<scalarField> MaxwellStefan<BasicThermophysicalTransportModel>::q
         )
     );
 
-    const label d = this->thermo().defaultSpecie();
-
     const PtrList<volScalarField>& Y = this->thermo().Y();
     const volScalarField& p = this->thermo().p();
     const volScalarField& T = this->thermo().T();
@@ -705,7 +718,7 @@ tmp<scalarField> MaxwellStefan<BasicThermophysicalTransportModel>::q
 
         forAll(Y, i)
         {
-            if (i != d)
+            if (i != d_)
             {
                 const scalarField hi(this->thermo().hsi(i, p, T));
 
@@ -718,7 +731,7 @@ tmp<scalarField> MaxwellStefan<BasicThermophysicalTransportModel>::q
         }
 
         {
-            const label i = d;
+            const label i = d_;
 
             const scalarField hi(this->thermo().hsi(i, p, T));
 
@@ -746,8 +759,6 @@ tmp<fvScalarMatrix> MaxwellStefan<BasicThermophysicalTransportModel>::divq
             he
         )
     );
-
-    const label d = this->thermo().defaultSpecie();
 
     const PtrList<volScalarField>& Y = this->thermo().Y();
     const volScalarField& p = this->thermo().p();
@@ -782,7 +793,7 @@ tmp<fvScalarMatrix> MaxwellStefan<BasicThermophysicalTransportModel>::divq
 
     forAll(Y, i)
     {
-        if (i != d)
+        if (i != d_)
         {
             const volScalarField hi(this->thermo().hsi(i, p, T));
 
@@ -795,7 +806,7 @@ tmp<fvScalarMatrix> MaxwellStefan<BasicThermophysicalTransportModel>::divq
     }
 
     {
-        const label i = d;
+        const label i = d_;
 
         const volScalarField hi(this->thermo().hsi(i, p, T));
 
@@ -814,9 +825,11 @@ tmp<surfaceScalarField> MaxwellStefan<BasicThermophysicalTransportModel>::j
     const volScalarField& Yi
 ) const
 {
-    const label d = this->thermo().defaultSpecie();
-
-    if (this->thermo().specieIndex(Yi) == d)
+    if
+    (
+        this->thermo().defaultSpecie() >= 0
+     && this->thermo().specieIndex(Yi) == d_
+    )
     {
         const PtrList<volScalarField>& Y = this->thermo().Y();
 
@@ -826,7 +839,7 @@ tmp<surfaceScalarField> MaxwellStefan<BasicThermophysicalTransportModel>::j
             (
                 IOobject::groupName
                 (
-                    "j" + name(d),
+                    "j" + name(d_),
                     this->thermo().phaseName()
                 ),
                 Yi.mesh(),
@@ -842,7 +855,7 @@ tmp<surfaceScalarField> MaxwellStefan<BasicThermophysicalTransportModel>::j
 
         forAll(Y, i)
         {
-            if (i != d)
+            if (i != d_)
             {
                 jd -= this->j(Y[i]);
             }
@@ -866,9 +879,11 @@ tmp<scalarField> MaxwellStefan<BasicThermophysicalTransportModel>::j
     const label patchi
 ) const
 {
-    const label d = this->thermo().defaultSpecie();
-
-    if (this->thermo().specieIndex(Yi) == d)
+    if
+    (
+        this->thermo().defaultSpecie() >= 0
+     && this->thermo().specieIndex(Yi) == d_
+    )
     {
         const PtrList<volScalarField>& Y = this->thermo().Y();
 
@@ -880,7 +895,7 @@ tmp<scalarField> MaxwellStefan<BasicThermophysicalTransportModel>::j
 
         forAll(Y, i)
         {
-            if (i != d)
+            if (i != d_)
             {
                 jd -= this->j(Y[i], patchi);
             }

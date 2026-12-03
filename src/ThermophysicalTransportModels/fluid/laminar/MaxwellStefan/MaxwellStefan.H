@@ -69,9 +69,6 @@ SourceFiles
 namespace Foam
 {
 
-// Forward declaration of classes
-class fvMesh;
-
 /*---------------------------------------------------------------------------*\
                 Class MaxwellStefan Declaration
 \*---------------------------------------------------------------------------*/
@@ -85,6 +82,10 @@ class MaxwellStefan
     // Private data
 
         // Model coefficients
+
+            //- Default specie eliminated from the diffusion coefficient matrix
+            //  Flux is obtain from the sumi ji = 0 constraint
+            label d_;
 
             //- Array of specie binary mass diffusion coefficient functions
             //  [m^2/s]
