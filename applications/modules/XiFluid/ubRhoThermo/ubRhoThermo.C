@@ -162,9 +162,19 @@ void Foam::ubRhoThermo::reset()
     PtrList<volScalarField>& Yu = uThermo_->Y();
     const PtrList<volScalarField>& Yb = bThermo_->Y();
 
+    label nOldTimes = 0;
+    forAll(Yu, i)
+    {
+        nOldTimes = max(nOldTimes, Yu[i].nOldTimes());
+    }
+    forAll(Yb, i)
+    {
+        nOldTimes = max(nOldTimes, Yb[i].nOldTimes());
+    }
+
     if (Yu.size())
     {
-        for (label n=0; n<=Yu[0].nOldTimes(); n++)
+        for (label n=nOldTimes; n>=0; n--)
         {
             UPtrList<volScalarField> Yu0(Yu.size());
             forAll(Yu0, i)
@@ -175,7 +185,7 @@ void Foam::ubRhoThermo::reset()
             UPtrList<const volScalarField> Yb0(Yb.size());
             forAll(Yb0, i)
             {
-                Yb0.set(i, &Yb[i].oldTime(n));
+                Yb0.set(i, &Yb[i].oldTime(min(n, Yb[i].nOldTimes())));
             }
 
             ubMixtureMap_->reset(b_.oldTime(n), Yu0, c_.oldTime(n), Yb0);
