@@ -103,7 +103,13 @@ void Foam::DimensionedFieldFunctions::TimeFunction<DimensionedFieldType>::write
     Ostream& os
 ) const
 {
-    writeEntry(os, dimensions::length, this->field_.dimensions(), funcPtr_());
+    writeEntry
+    (
+        os,
+        this->field_.time().userUnits(),
+        this->field_.dimensions(),
+        funcPtr_()
+    );
 }
 
 
