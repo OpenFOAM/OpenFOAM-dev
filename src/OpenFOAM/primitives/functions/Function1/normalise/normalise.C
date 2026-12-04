@@ -76,7 +76,7 @@ void Foam::Function1s::normalise::write
     const unitSets& units
 ) const
 {
-    writeEntry(os, units.x, bounds_);
+    writeEntry(os, "bounds", units.x, bounds_);
     writeEntry(os, units, value_());
 }
 
