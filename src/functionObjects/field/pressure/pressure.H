@@ -2,7 +2,7 @@
   =========                 |
   \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
    \\    /   O peration     | Website:  https://openfoam.org
-    \\  /    A nd           | Copyright (C) 2012-2025 OpenFOAM Foundation
+    \\  /    A nd           | Copyright (C) 2012-2026 OpenFOAM Foundation
      \\/     M anipulation  |
 -------------------------------------------------------------------------------
 License
@@ -82,23 +82,29 @@ Description
         ...
         calcTotal   no;
         calcCoeff   yes;
+        pInf        0;
+        UInf        (20 0 0);
+        rhoInf      1;
     }
     \endverbatim
 
 Usage
     \table
         Property     | Description                 | Required   | Default value
-        type         | type name: pressure    | yes        |
+        type         | type name: pressure         | yes        |
         field        | Name of the pressure field  | no         | p
         U            | Name of the velocity field  | no         | U
         rho          | Name of the density field   | no         | rho
         result       | Name of the resulting field | no         | derived from p
-        calcTotal    | Calculate total coefficient | yes        |
+        calcTotal    | Calculate total pressure    | yes        |
         pRef         | Reference pressure for total pressure | no | 0
-        calcCoeff    | Calculate pressure coefficient | yes  |
-        pInf         | Freestream pressure for coefficient calculation | no |
-        UInf         | Freestream velocity for coefficient calculation | no |
-        rhoInf       | Freestream density for coefficient calculation  | no |
+        calcCoeff    | Calculate pressure coefficient | yes     |
+        pInf         | Freestream pressure for coefficient calculation \\
+                                                   | if calcCoeff |
+        UInf         | Freestream velocity for coefficient calculation \\
+                                                   | if calcCoeff |
+        rhoInf       | Freestream density for coefficient calculation \\
+                                               | if calcCoeff or rho is rhoInf |
     \endtable
 
 See also
@@ -115,7 +121,6 @@ SourceFiles
 
 #include "fieldExpression.H"
 #include "volFieldsFwd.H"
-#include "dimensionedScalar.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 

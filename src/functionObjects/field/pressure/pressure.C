@@ -228,21 +228,21 @@ bool Foam::functionObjects::pressure::read(const dictionary& dict)
 
     if (rhoName_ == "rhoInf")
     {
-        dict.lookup("rhoInf") >> rhoInf_;
+        rhoInf_ = dict.lookup<scalar>("rhoInf", dimensions::density);
     }
 
-    dict.lookup("calcTotal") >> calcTotal_;
+    calcTotal_ = dict.lookup<bool>("calcTotal");
     if (calcTotal_)
     {
-        dict.lookup("pRef") >> pRef_;
+        pRef_ = dict.lookupOrDefault<scalar>("pRef", dimensions::pressure, 0);
     }
 
-    dict.lookup("calcCoeff") >> calcCoeff_;
+    calcCoeff_ = dict.lookup<bool>("calcCoeff");
     if (calcCoeff_)
     {
-        dict.lookup("pInf") >> pInf_;
-        dict.lookup("UInf") >> UInf_;
-        dict.lookup("rhoInf") >> rhoInf_;
+        pInf_ = dict.lookup<scalar>("pInf", dimensions::pressure);
+        UInf_ = dict.lookup<vector>("UInf", dimensions::velocity);
+        rhoInf_ = dict.lookup<scalar>("rhoInf", dimensions::density);
 
         scalar zeroCheck = 0.5*rhoInf_*magSqr(UInf_) + pInf_;
 
