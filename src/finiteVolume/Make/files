@@ -217,6 +217,7 @@ $(derivedPointPatchFields)/uniformFixedValue/uniformFixedValuePointPatchFields.C
 $(derivedPointPatchFields)/codedFixedValue/codedFixedValuePointPatchFields.C
 
 fields/DimensionedFields/DimensionedFieldFunctions/makeDimensionedPointFieldFunctions.C
+fields/DimensionedFields/DimensionedFieldFunctions/swirl/swirl_DimensionedFieldFunction.C
 
 fvPatchFields = fields/fvPatchFields
 $(fvPatchFields)/fvPatchField/fvPatchFields.C
