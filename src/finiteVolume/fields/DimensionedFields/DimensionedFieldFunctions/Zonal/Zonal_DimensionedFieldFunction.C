@@ -38,15 +38,7 @@ Zonal
 )
 :
     DimensionedFieldFunction<DimensionedFieldType>(dict, field),
-    value_
-    (
-        dict.lookup<Type>
-        (
-            "defaultValue",
-            typeUnits<Type>(this->field_.dimensions())
-        )
-    ),
-    zonesDict_(dict.subDict("zones"))
+    dict_(dict)
 {}
 
 
@@ -59,8 +51,7 @@ Zonal
 )
 :
     DimensionedFieldFunction<DimensionedFieldType>(dff, field),
-    value_(dff.value_),
-    zonesDict_(dff.zonesDict_)
+    dict_(dff.dict_)
 {}
 
 
@@ -87,9 +78,31 @@ void Foam::DimensionedFieldFunctions::Zonal<DimensionedFieldType>::evaluate()
 
     const polyMesh& mesh(field.mesh()());
 
-    field.primitiveFieldRef() = value_;
+    if (dict_.isDict("defaultValue"))
+    {
+        autoPtr<DimensionedFieldFunction<DimensionedFieldType>> func
+        (
+            DimensionedFieldFunction<DimensionedFieldType>::New
+            (
+                dict_.subDict("defaultValue"),
+                field
+            )
+        );
 
-    forAllConstIter(dictionary, zonesDict_, iter)
+        func->evaluate();
+    }
+    else
+    {
+        field.primitiveFieldRef() = dict_.lookup<Type>
+        (
+            "defaultValue",
+            typeUnits<Type>(this->field_.dimensions())
+        );
+    }
+
+    const dictionary& zonesDict(dict_.subDict("zones"));
+
+    forAllConstIter(dictionary, zonesDict, iter)
     {
         const dictionary& zoneDict = iter().dict();
 
@@ -116,24 +129,54 @@ void Foam::DimensionedFieldFunctions::Zonal<DimensionedFieldType>::evaluate()
         {
             const labelList& selected = zs.zone<Zone>();
 
-            const Type value
-            (
-                zoneDict.lookup<Type>
-                (
-                    "value",
-                    typeUnits<Type>(field.dimensions())
-                )
-            );
-
-            if (&selected == &labelList::null())
+            if (zoneDict.isDict("value"))
             {
-                field.primitiveFieldRef() = value;
+                DimensionedFieldType zoneField(field);
+
+                autoPtr<DimensionedFieldFunction<DimensionedFieldType>> func
+                (
+                    DimensionedFieldFunction<DimensionedFieldType>::New
+                    (
+                        zoneDict.subDict("value"),
+                        zoneField
+                    )
+                );
+
+                func->evaluate();
+
+                if (&selected == &labelList::null())
+                {
+                    field.primitiveFieldRef() = zoneField.primitiveFieldRef();
+                }
+                else
+                {
+                    forAll(selected, i)
+                    {
+                        field[selected[i]] = zoneField[selected[i]];
+                    }
+                }
             }
             else
             {
-                forAll(selected, i)
+                const Type value
+                (
+                    zoneDict.lookup<Type>
+                    (
+                        "value",
+                        typeUnits<Type>(field.dimensions())
+                    )
+                );
+
+                if (&selected == &labelList::null())
                 {
-                    field[selected[i]] = value;
+                    field.primitiveFieldRef() = value;
+                }
+                else
+                {
+                    forAll(selected, i)
+                    {
+                        field[selected[i]] = value;
+                    }
                 }
             }
         }
@@ -147,14 +190,7 @@ void Foam::DimensionedFieldFunctions::Zonal<DimensionedFieldType>::write
     Ostream& os
 ) const
 {
-    writeEntry
-    (
-        os,
-        "defaultValue",
-        typeUnits<Type>(this->field_.dimensions()),
-        value_
-    );
-    writeEntry(os, "zones", zonesDict_);
+    dict_.write(os, false);
 }
 
 

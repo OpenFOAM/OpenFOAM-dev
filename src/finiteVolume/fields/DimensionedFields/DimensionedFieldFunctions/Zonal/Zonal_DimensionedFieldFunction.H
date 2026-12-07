@@ -27,9 +27,10 @@ Class
 Description
     Zonal internal and patch field initialisation function
 
-    The field is initialised to the given \c defaultValue and then updated to
-    the \c value provided for each zone (cellZones for the internalField of
-    volFields or faceZones for patchFields).
+    The field is initialised to the given \c defaultValue (either single value
+    or DimensionedFieldFunction) and then updated to the \c value (either single
+    value or DimensionedFieldFunction) within each zone (cellZones for the
+    internalField of volFields or faceZones for patchFields).
 
 Usage
     To set the water column in the \c alpha.water field for the damBreak cases
@@ -106,6 +107,38 @@ Usage
         .
     \endverbatim
 
+    To initialise the velocity internal field with 10 rad/s swirl around the
+    x-axis and 1m/s axial velocity within a cellZone from 0 to 5m:
+    \verbatim
+    internalField
+    {
+        type zonal;
+
+        defaultValue    (0 0 0);
+
+        zones
+        {
+            swirl
+            {
+                type        box;
+                box         (0 -10 -10) (5 10 10);
+
+                value
+                {
+                    type        swirl;
+
+                    origin      (0 0 0);
+                    axis        (1 0 0);
+
+                    axialVelocity 1;
+
+                    omega       10 [rad/s];
+                }
+            }
+        }
+    }
+    \endverbatim
+
 SourceFiles
     Zonal_DimensionedFieldFunction.C
 
@@ -137,11 +170,8 @@ class Zonal
 
     // Private Data
 
-        //- Default value
-        Type value_;
-
-        //- Cached zone and value specification dictionary
-        dictionary zonesDict_;
+        //- Cached the specification dictionary
+        dictionary dict_;
 
 
 public:
