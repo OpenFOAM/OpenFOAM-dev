@@ -509,8 +509,8 @@ void Foam::RASModels::kineticTheoryModel::correct()
         //     the laplacian has the wrong sign
         fvScalarMatrix ThetaEqn
         (
-            1.5*(fvm::ddt(alpha, rho, Theta_) + fvm::div(alphaRhoPhi, Theta_))
-          - 0.5*fvm::Sp(fvi::ddt(alpha, rho) + fvi::div(alphaRhoPhi), Theta_)
+            1.5*(fvm::ddt(alpha_, rho, Theta_) + fvm::div(alphaRhoPhi, Theta_))
+          - 0.5*fvm::Sp(fvi::ddt(alpha_, rho) + fvi::div(alphaRhoPhi), Theta_)
           - fvm::laplacian(kappa_, Theta_, "laplacian(kappa,Theta)")
          ==
           - fvm::SuSp((PsCoeff()*I) && gradU(), Theta_)
@@ -518,7 +518,7 @@ void Foam::RASModels::kineticTheoryModel::correct()
           + fvm::Sp(-gammaCoeff(), Theta_)
           + fvm::Sp(-J1(), Theta_)
           + fvm::Sp(J2()/(Theta_() + ThetaSmall), Theta_)
-          + fvModels.source(alpha, rho, Theta_)
+          + fvModels.source(alpha_, rho, Theta_)
         );
 
         ThetaEqn.relax();
