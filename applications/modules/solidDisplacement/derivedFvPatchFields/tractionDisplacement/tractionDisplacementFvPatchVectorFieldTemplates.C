@@ -45,39 +45,51 @@ void Foam::tractionDisplacementFvPatchVectorField::updateCoeffs
     const scalarField& E = thermo.E(patchi);
     const scalarField& nu = thermo.nu(patchi);
 
-    const scalarField mu(E/(2.0*(1.0 + nu)));
-    const scalarField lambda
-    (
-        thermo.planeStress()
-      ? eval(nu*E/((1 + nu)*(1 - nu)))
-      : eval(nu*E/((1 + nu)*(1 - 2*nu)))
-    );
-    const scalarField threeK
-    (
-        thermo.planeStress()
-      ? eval(E/(1 - nu))
-      : eval(E/(1 - 2*nu))
-    );
-
-    const scalarField twoMuLambda(2*mu + lambda);
-
     const vectorField n(patch().nf());
 
     const fvPatchField<symmTensor>& sigmaD =
         patch().lookupPatchField<volSymmTensorField, symmTensor>("sigmaD");
 
-    gradient() =
-    (
-        (traction_ - pressure*n)
-      + twoMuLambda*fvPatchField<vector>::snGrad() - (n & sigmaD)
-    )/twoMuLambda;
+    const fvPatchField<scalar>& D =
+        internalField().dimensions() == dimensions::velocity
+      ? patch().lookupPatchField<volScalarField, scalar>("DU")
+      : patch().lookupPatchField<volScalarField, scalar>("DD");
+
+    if (internalField().dimensions() == dimensions::velocity)
+    {
+        const fvPatchField<symmTensor>& sigmaU =
+            patch().lookupPatchField<volSymmTensorField, tensor>("sigmaU");
+
+        gradient() =
+        (
+            traction_ - pressure*n
+          + D*fvPatchField<vector>::snGrad()
+          - (n & (sigmaU + sigmaD))
+        )/D;
+    }
+    else
+    {
+        gradient() =
+        (
+            traction_ - pressure*n
+          + D*fvPatchField<vector>::snGrad()
+          - (n & sigmaD)
+        )/D;
+    }
 
     if (thermo.thermalStress())
     {
+        const scalarField threeK
+        (
+            thermo.planeStress()
+          ? eval(E/(1 - nu))
+          : eval(E/(1 - 2*nu))
+        );
+
         const scalarField& alphav = thermo.alphav(patchi);
 
         gradient() +=
-            n*threeK*alphav*thermo.T().boundaryField()[patchi]/twoMuLambda;
+            n*threeK*alphav*thermo.T().boundaryField()[patchi]/D;
     }
 
     fixedGradientFvPatchVectorField::updateCoeffs();

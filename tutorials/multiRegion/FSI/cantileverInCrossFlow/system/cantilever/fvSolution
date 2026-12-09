@@ -24,14 +24,27 @@ solvers
         tolerance       1e-8;
         relTol          0.5;
     }
+
+    "U.*"
+    {
+        solver          GAMG;
+        smoother        GaussSeidel;
+
+        tolerance       1e-8;
+        relTol          0.5;
+    }
 }
 
 PIMPLE
 {
     moveMeshOuterCorrectors yes;
-    nCorrectors 20;
+    nCorrectors         20;
+
+    largeDeformation    yes;
     compactNormalStress no;
+
     D                   1e-6;
+    U                   1e-3;
 }
 
 // ************************************************************************* //

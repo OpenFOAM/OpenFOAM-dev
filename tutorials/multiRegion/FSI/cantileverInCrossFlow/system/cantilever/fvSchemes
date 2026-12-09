@@ -19,25 +19,27 @@ d2dt2Schemes
     default         Euler;
 }
 
+ddtSchemes
+{
+    default         CrankNicolson 1;
+}
+
 gradSchemes
 {
-    default         Gauss cubic grad(D);
     grad(D)         Gauss linear;
+    grad(U)         Gauss linear;
 }
 
 divSchemes
 {
-    default         Gauss cubic grad(D);
+    default             none;
+    div(sigmaD)         Gauss cubic grad(D);
+    div(sigmaU+sigmaD)  Gauss cubic grad(U);
 }
 
 laplacianSchemes
 {
     default         Gauss linear uncorrected;
-}
-
-interpolationSchemes
-{
-    default         cubic grad(D);
 }
 
 snGradSchemes
