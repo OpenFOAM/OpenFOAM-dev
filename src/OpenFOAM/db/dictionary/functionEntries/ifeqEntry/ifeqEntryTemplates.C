@@ -49,7 +49,8 @@ bool Foam::functionEntries::ifeqEntry::evaluate
         if (t.isFunctionName() && t.functionNameToken() == ifeqEntry::typeName)
         {
             // Recurse to evaluate
-            execute(stack, contextDict, context, is);
+            const ifeqEntry ifeqe(is.lineNumber(), contextDict, is);
+            ifeqe.execute(stack, contextDict, context, is);
         }
         else if
         (
