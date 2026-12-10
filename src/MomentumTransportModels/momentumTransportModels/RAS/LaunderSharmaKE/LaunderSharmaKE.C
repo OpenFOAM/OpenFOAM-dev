@@ -42,8 +42,7 @@ template<class BasicMomentumTransportModel>
 tmp<volScalarField>
 LaunderSharmaKE<BasicMomentumTransportModel>::fMu() const
 {
-    return
-        exp(-3.4/sqr(scalar(1) + sqr(k_)/(this->nu()*epsilon_)/50.0));
+    return exp(-scalar(3.4)/sqr(1 + sqr(k_)/(this->nu()*epsilon_)/50));
 }
 
 
@@ -51,9 +50,7 @@ template<class BasicMomentumTransportModel>
 tmp<volInternalScalarField>
 LaunderSharmaKE<BasicMomentumTransportModel>::f2() const
 {
-    return
-        scalar(1)
-      - 0.3*exp(-min(sqr(sqr(k_())/(this->nu()()()*epsilon_())), scalar(50.0)));
+    return 1 - 0.3*exp(-min(sqr(sqr(k_())/(this->nu()()()*epsilon_())), 50));
 }
 
 

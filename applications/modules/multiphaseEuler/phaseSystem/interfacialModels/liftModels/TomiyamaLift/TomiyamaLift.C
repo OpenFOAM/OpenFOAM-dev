@@ -73,7 +73,7 @@ Foam::tmp<Foam::volScalarField> Foam::liftModels::TomiyamaLift::Cl() const
     );
 
     return
-        neg(EoH - 4)*min(0.288*tanh(0.121*interface_.Re()), f)
+        neg(EoH - 4)*min(0.288*tanh(scalar(0.121)*interface_.Re()), f)
       + pos0(EoH - 4)*neg(EoH - 10.7)*f
       + pos0(EoH - 10.7)*(-0.288);
 }

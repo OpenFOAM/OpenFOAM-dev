@@ -66,25 +66,23 @@ void qZeta::boundZeta()
 
 tmp<volScalarField> qZeta::fMu() const
 {
-    const volScalarField Rt(q_*k_/(2.0*nu()*zeta_));
+    const volScalarField Rt(q_*k_/(2*nu()*zeta_));
 
     if (anisotropic_)
     {
-        return exp((-scalar(2.5) + Rt/20.0)/pow3(scalar(1) + Rt/130.0));
+        return exp((-scalar(2.5) + Rt/20)/pow3(1 + Rt/130));
     }
     else
     {
-        return
-            exp(-6.0/sqr(scalar(1) + Rt/50.0))
-           *(scalar(1) + 3.0*exp(-Rt/10.0));
+        return exp(-6/sqr(1 + Rt/50))*(1 + 3*exp(-Rt/10));
     }
 }
 
 
 tmp<volScalarField> qZeta::f2() const
 {
-    tmp<volScalarField> Rt = q_*k_/(2.0*nu()*zeta_);
-    return scalar(1) - 0.3*exp(-sqr(Rt));
+    tmp<volScalarField> Rt = q_*k_/(2*nu()*zeta_);
+    return 1 - 0.3*exp(-sqr(Rt));
 }
 
 
@@ -178,7 +176,7 @@ qZeta::qZeta
             IOobject::READ_IF_PRESENT,
             IOobject::AUTO_WRITE
         ),
-        epsilon_/(2.0*q_),
+        epsilon_/(2*q_),
         epsilon_.boundary().types()
     )
 {
@@ -221,7 +219,7 @@ void qZeta::correct()
     volInternalScalarField G
     (
         GName(),
-        nut_()/(2.0*q_())*2*magSqr(symm(fvi::grad(U_)))
+        nut_()/(2*q_())*2*magSqr(symm(fvi::grad(U_)))
     );
     const volInternalScalarField E
     (
@@ -235,10 +233,10 @@ void qZeta::correct()
       + fvm::div(phi_, zeta_)
       - fvm::laplacian(DzetaEff(), zeta_)
      ==
-        (2.0*C1_ - 1)*G*zeta_()/q_()
+        (2*C1_ - 1)*G*zeta_()/q_()
       - fvm::SuSp
         (
-            (2.0*C2_*f2()()() - dimensionedScalar(1.0))*zeta_()/q_(),
+            (2*C2_*f2()()() - dimensionedScalar(1))*zeta_()/q_(),
             zeta_
         )
       + E

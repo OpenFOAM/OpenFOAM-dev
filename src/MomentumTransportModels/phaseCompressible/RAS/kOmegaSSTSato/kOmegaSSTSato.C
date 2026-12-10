@@ -161,7 +161,7 @@ void kOmegaSSTSato<BasicMomentumTransportModel>::correctNut
     forAllIter(UPtrList<const phaseModel>, dispersedPhases, phaseIter)
     {
         this->nut_ +=
-            sqr(1 - exp(-yPlus/16.0))
+            sqr(1 - exp(-yPlus/16))
            *Cmub_*phaseIter().d()*phaseIter().alpha()
            *(mag(this->U_ - phaseIter().U()));
     }

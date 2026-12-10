@@ -1,4 +1,4 @@
-/*---------------------------------------------------------------------------*\
+/*---------------------------------------------------------------------------* \
   =========                 |
   \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
    \\    /   O peration     | Website:  https://openfoam.org
@@ -78,7 +78,7 @@ Foam::tmp<Foam::volScalarField> Foam::liftModels::SaffmanMei::Cl() const
     (
         neg0(Re - 40)*6.46
        *(
-           (1 - 0.3314*sqrt(0.5*(Rew/Re)))*exp(-0.1*Re)
+           (1 - 0.3314*sqrt(0.5*(Rew/Re)))*exp(-scalar(0.1)*Re)
          + 0.3314*sqrt(0.5*(Rew/Re))
         )
       + pos(Re - 40)*6.46*0.0524*sqrt(0.5*(Rew/Re)*Re)

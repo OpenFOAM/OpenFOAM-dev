@@ -145,7 +145,7 @@ tmp<volInternalScalarField> kkLOmega::fOmega
         scalar(1)
       - exp
         (
-           -0.41
+           -scalar(0.41)
            *pow4
             (
                 lambdaEff
@@ -415,14 +415,14 @@ void kkLOmega::correct()
         (
             lambdaEff
            /(lambdaT + dimensionedScalar(dimensions::length, rootVSmall)),
-            2.0/3.0
+            scalar(2.0/3.0)
         )
     );
 
     tmp<volTensorField> tgradU(fvc::grad(U_));
     const volTensorField& gradU = tgradU();
 
-    const volScalarField Omega(sqrt(2.0)*mag(skew(gradU)));
+    const volScalarField Omega(sqrt(scalar(2))*mag(skew(gradU)));
 
     const volScalarField S2(2*magSqr(dev(symm(gradU))));
 
