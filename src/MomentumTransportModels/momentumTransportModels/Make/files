@@ -30,6 +30,9 @@ wallFunctions = derivedFvPatchFields/wallFunctions
 
 $(wallFunctions)/wallCellWallFunction/wallCellWallFunctionFvPatchScalarField.C
 
+$(wallFunctions)/smoothWallFunction/smoothWallFunction.C
+$(wallFunctions)/roughWallFunction/roughWallFunction.C
+
 nutWallFunctions = $(wallFunctions)/nutWallFunctions
 $(nutWallFunctions)/nutWallFunction/nutWallFunctionFvPatchScalarField.C
 

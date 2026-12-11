@@ -59,7 +59,6 @@ void Foam::nutWallFunctionFvPatchScalarField::writeLocalEntries
 {
     writeEntry(os, "Cmu", Cmu_);
     writeEntry(os, "kappa", kappa_);
-    writeEntry(os, "E", E_);
 }
 
 
@@ -74,9 +73,7 @@ Foam::nutWallFunctionFvPatchScalarField::nutWallFunctionFvPatchScalarField
 :
     fixedValueFvPatchScalarField(p, iF, dict),
     Cmu_(dict.lookupOrDefault<scalar>("Cmu", dimless, 0.09)),
-    kappa_(dict.lookupOrDefault<scalar>("kappa", dimless, 0.41)),
-    E_(dict.lookupOrDefault<scalar>("E", dimless, 9.8)),
-    yPlusLam_(yPlusLam(kappa_, E_))
+    kappa_(dict.lookupOrDefault<scalar>("kappa", dimless, 0.41))
 {
     checkType();
 }
@@ -92,9 +89,7 @@ Foam::nutWallFunctionFvPatchScalarField::nutWallFunctionFvPatchScalarField
 :
     fixedValueFvPatchScalarField(ptf, p, iF, mapper, false),
     Cmu_(ptf.Cmu_),
-    kappa_(ptf.kappa_),
-    E_(ptf.E_),
-    yPlusLam_(ptf.yPlusLam_)
+    kappa_(ptf.kappa_)
 {
     checkType();
     mapper(*this, ptf, [&](){ return this->patchInternalField(); });
@@ -109,9 +104,7 @@ Foam::nutWallFunctionFvPatchScalarField::nutWallFunctionFvPatchScalarField
 :
     fixedValueFvPatchScalarField(wfpsf, iF),
     Cmu_(wfpsf.Cmu_),
-    kappa_(wfpsf.kappa_),
-    E_(wfpsf.E_),
-    yPlusLam_(wfpsf.yPlusLam_)
+    kappa_(wfpsf.kappa_)
 {
     checkType();
 }
@@ -131,44 +124,6 @@ Foam::nutWallFunctionFvPatchScalarField::nutw
         (
             turbModel.nut()().boundaryField()[patchi]
         );
-}
-
-
-Foam::scalar Foam::nutWallFunctionFvPatchScalarField::yPlusLam
-(
-    const scalar kappa,
-    const scalar E
-)
-{
-    const scalar ypl0 = 12.0;
-
-    scalar ypl = ypl0;
-
-    for (int i=0; i<10; i++)
-    {
-        ypl = log(max(E*ypl, 1))/kappa;
-    }
-
-    // If ypl is greater than the starting value recalculate from a larger value
-    // to ensure the result is slightly larger rather than slightly smaller
-    // than exact value
-    if (ypl > ypl0)
-    {
-        ypl += 1;
-
-        for (int i=0; i<10; i++)
-        {
-            ypl = log(max(E*ypl, 1))/kappa;
-        }
-    }
-
-    return ypl;
-}
-
-
-Foam::scalar Foam::nutWallFunctionFvPatchScalarField::yPlusLam() const
-{
-    return yPlusLam_;
 }
 
 

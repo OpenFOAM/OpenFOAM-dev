@@ -51,7 +51,7 @@ nutLowReWallFunctionFvPatchScalarField::nutLowReWallFunctionFvPatchScalarField
     const dictionary& dict
 )
 :
-    nutWallFunctionFvPatchScalarField(p, iF, dict)
+    nutkWallFunctionFvPatchScalarField(p, iF, dict)
 {}
 
 
@@ -63,7 +63,7 @@ nutLowReWallFunctionFvPatchScalarField::nutLowReWallFunctionFvPatchScalarField
     const fieldMapper& mapper
 )
 :
-    nutWallFunctionFvPatchScalarField(ptf, p, iF, mapper)
+    nutkWallFunctionFvPatchScalarField(ptf, p, iF, mapper)
 {}
 
 
@@ -73,7 +73,7 @@ nutLowReWallFunctionFvPatchScalarField::nutLowReWallFunctionFvPatchScalarField
     const DimensionedField<scalar, fvMesh>& iF
 )
 :
-    nutWallFunctionFvPatchScalarField(nlrwfpsf, iF)
+    nutkWallFunctionFvPatchScalarField(nlrwfpsf, iF)
 {}
 
 

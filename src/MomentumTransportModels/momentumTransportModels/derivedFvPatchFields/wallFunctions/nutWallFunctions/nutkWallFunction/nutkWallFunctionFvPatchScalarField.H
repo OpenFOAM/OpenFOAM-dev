@@ -2,7 +2,7 @@
   =========                 |
   \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
    \\    /   O peration     | Website:  https://openfoam.org
-    \\  /    A nd           | Copyright (C) 2011-2026 OpenFOAM Foundation
+    \\  /    A nd           | Copyright (C) 2026 OpenFOAM Foundation
      \\/     M anipulation  |
 -------------------------------------------------------------------------------
 License
@@ -25,8 +25,16 @@ Class
     Foam::nutkWallFunctionFvPatchScalarField
 
 Description
-    Turbulent viscosity wall-function boundary condition
+    Turbulent viscosity smooth wall-function boundary condition
     for high Reynolds number flows based on near-wall turbulence kinetic energy.
+
+    Reference:
+    \verbatim
+        Greenshields, C. J., & Weller, H. G. (2026).
+        Notes on Computational Fluid Dynamics: General Principles.
+        Second Edition.
+        CFD Direct Ltd.: Reading, UK.
+    \endverbatim
 
 Usage
     Example of the boundary condition specification:
@@ -49,98 +57,16 @@ SourceFiles
 #ifndef nutkWallFunctionFvPatchScalarField_H
 #define nutkWallFunctionFvPatchScalarField_H
 
-#include "nutWallFunctionFvPatchScalarField.H"
+#include "NutkWallFunctionFvPatchScalarField.H"
+#include "smoothWallFunction.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 namespace Foam
 {
-
-/*---------------------------------------------------------------------------*\
-             Class nutkWallFunctionFvPatchScalarField Declaration
-\*---------------------------------------------------------------------------*/
-
-class nutkWallFunctionFvPatchScalarField
-:
-    public nutWallFunctionFvPatchScalarField
-{
-protected:
-
-    // Protected Member Functions
-
-        //- Calculate the turbulence viscosity
-        virtual tmp<scalarField> nut() const;
-
-
-public:
-
-    //- Runtime type information
-    TypeName("nutkWallFunction");
-
-
-    // Constructors
-
-        //- Construct from patch, internal field and dictionary
-        nutkWallFunctionFvPatchScalarField
-        (
-            const fvPatch&,
-            const DimensionedField<scalar, fvMesh>&,
-            const dictionary&
-        );
-
-        //- Construct by mapping given
-        //  nutkWallFunctionFvPatchScalarField
-        //  onto a new patch
-        nutkWallFunctionFvPatchScalarField
-        (
-            const nutkWallFunctionFvPatchScalarField&,
-            const fvPatch&,
-            const DimensionedField<scalar, fvMesh>&,
-            const fieldMapper&
-        );
-
-        //- Disallow copy without setting internal field reference
-        nutkWallFunctionFvPatchScalarField
-        (
-            const nutkWallFunctionFvPatchScalarField&
-        ) = delete;
-
-        //- Copy constructor setting internal field reference
-        nutkWallFunctionFvPatchScalarField
-        (
-            const nutkWallFunctionFvPatchScalarField&,
-            const DimensionedField<scalar, fvMesh>&
-        );
-
-        //- Construct and return a clone setting internal field reference
-        virtual tmp<fvPatchScalarField> clone
-        (
-            const DimensionedField<scalar, fvMesh>& iF
-        ) const
-        {
-            return tmp<fvPatchScalarField>
-            (
-                new nutkWallFunctionFvPatchScalarField(*this, iF)
-            );
-        }
-
-
-    // Member Functions
-
-        //- Calculate and return the yPlus at the boundary
-        virtual tmp<scalarField> yPlus() const;
-
-
-    // Member Operators
-
-        //- Inherit assignment
-        using nutWallFunctionFvPatchScalarField::operator=;
-};
-
-
-// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
-
-} // End namespace Foam
+    typedef NutkWallFunctionFvPatchScalarField<smoothWallFunction>
+        nutkWallFunctionFvPatchScalarField;
+}
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 

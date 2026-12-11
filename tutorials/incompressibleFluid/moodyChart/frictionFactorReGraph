@@ -56,6 +56,8 @@ lineFmt='lt 1 lw 1.5'
 colLam='lc rgb "dark-spring-green"'
 colTurb='lc rgb "dark-magenta"'
 
+# For rough wall-function set Ks = 4.6e-5
+
 # Plotting
 gnuplot<<EOF
     $(format)

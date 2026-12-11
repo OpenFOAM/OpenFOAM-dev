@@ -25,32 +25,22 @@ Class
     Foam::nutWallFunctionFvPatchScalarField
 
 Description
-    This boundary condition provides a turbulent kinematic viscosity condition
-    when using wall functions, based on turbulence kinetic energy.
-    - replicates OpenFOAM v1.5 (and earlier) behaviour
+    Base class for turbulent kinematic viscosity boundary conditions
+    when using wall functions.
 
 Usage
     \table
         Property  | Description         | Required   | Default value
         Cmu       | Cmu coefficient     | no         | 0.09
         kappa     | Von Karman constant | no         | 0.41
-        E         | E coefficient       | no         | 9.8
     \endtable
 
-    Examples of the boundary condition specification:
+    Reference:
     \verbatim
-    <patchName>
-    {
-        type            nutWallFunction;
-        value           uniform 0;
-    }
-    \endverbatim
-
-    Reference for the default model coefficients:
-    \verbatim
-        H. Versteeg, W. Malalasekera
-        An Introduction to Computational Fluid Dynamics: The Finite Volume
-        Method, subsection "3.5.2 k-epsilon model"
+        Greenshields, C. J., & Weller, H. G. (2026).
+        Notes on Computational Fluid Dynamics: General Principles.
+        Second Edition.
+        CFD Direct Ltd.: Reading, UK.
     \endverbatim
 
 See also
@@ -90,12 +80,6 @@ protected:
 
         //- Von Karman constant
         scalar kappa_;
-
-        //- E coefficient
-        scalar E_;
-
-        //- Y+ at the edge of the laminar sublayer
-        scalar yPlusLam_;
 
 
     // Protected Member Functions
@@ -165,12 +149,6 @@ public:
             return kappa_;
         }
 
-        //- Return E
-        scalar E() const
-        {
-            return E_;
-        }
-
         //- Return the nut patchField for the given wall patch
         static const nutWallFunctionFvPatchScalarField& nutw
         (
@@ -178,14 +156,38 @@ public:
             const label patchi
         );
 
-        //- Calculate the Y+ at the edge of the laminar sublayer
-        static scalar yPlusLam(const scalar kappa, const scalar E);
+        //- Return smooth wall E
+        //  Only defined for smooth wall functions
+        virtual scalar E() const
+        {
+            NotImplemented;
+            return 0;
+        }
 
         //- Return the Y+ at the edge of the laminar sublayer
-        scalar yPlusLam() const;
+        virtual scalar yPlusLam() const = 0;
+
+        //- Return the Y+ at the edge of the laminar sublayer
+        virtual scalar yPlusLam
+        (
+            const scalar yPlus,
+            const scalar ry0,
+            const label facei
+        ) const = 0;
 
         //- Calculate and return the yPlus at the boundary
         virtual tmp<scalarField> yPlus() const = 0;
+
+        //- Calculate and return the uPlus at the boundary
+        virtual scalar uPlus
+        (
+            const scalar yPlus,
+            const scalar ry0,
+            const label facei
+        ) const = 0;
+
+        //- Calculate and return the uPlus at the boundary
+        virtual tmp<scalarField> uPlus(const scalarField& yPlus) const = 0;
 
 
         // Mapping functions
@@ -216,6 +218,22 @@ public:
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 } // End namespace Foam
+
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+#define makeNutFvPatchField(nutWallFunction)                                   \
+    defineTemplateTypeNameAndDebugWithName                                     \
+    (                                                                          \
+        nutWallFunction##FvPatchScalarField,                                   \
+        #nutWallFunction,                                                      \
+        0                                                                      \
+    );                                                                         \
+                                                                               \
+    addToPatchFieldRunTimeSelection                                            \
+    (                                                                          \
+        fvPatchScalarField,                                                    \
+        nutWallFunction##FvPatchScalarField                                    \
+    );                                                                         \
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 

@@ -23,6 +23,13 @@ boundaryField
     wall
     {
         type            nutkWallFunction;
+        // type            nutUWallFunction;
+
+        // type            nutkRoughWallFunction;
+        // type            nutURoughWallFunction;
+        // r               uniform 4.6e-5;
+        // R               120;
+
         value           uniform 0;
     }
 

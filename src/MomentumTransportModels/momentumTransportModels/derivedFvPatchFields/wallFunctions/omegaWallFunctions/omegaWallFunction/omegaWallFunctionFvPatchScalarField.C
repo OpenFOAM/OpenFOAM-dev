@@ -75,8 +75,9 @@ Foam::omegaWallFunctionFvPatchScalarField::calculate
         const label celli = patch().faceCells()[facei];
 
         const scalar Rey = y[facei]*sqrt(k[celli])/nuw[facei];
-        const scalar yPlus = Cmu25*Rey;
-        const scalar uPlus = (1/nutw.kappa())*log(nutw.E()*yPlus);
+        const scalar ry0 = Cmu25*sqrt(k[celli])/nuw[facei];
+        const scalar yPlus = ry0*y[facei];
+        const scalar uPlus = nutw.uPlus(yPlus, ry0, facei);
 
         if (blended_)
         {
@@ -101,7 +102,7 @@ Foam::omegaWallFunctionFvPatchScalarField::calculate
         }
         else
         {
-            if (yPlus < nutw.yPlusLam())
+            if (yPlus < nutw.yPlusLam(yPlus, ry0, facei))
             {
                 const scalar omegaVis = 6*nuw[facei]/(beta1_*sqr(y[facei]));
 

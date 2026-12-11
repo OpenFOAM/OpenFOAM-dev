@@ -8,12 +8,27 @@
 FoamFile
 {
     format      ascii;
-    class       dictionary;
-    location    "constant";
-    object      fvModels;
+    class       volScalarField;
+    location    "0";
+    object      omega;
 }
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-#includeModel gradP
+epsilonInitial    10;
+
+dimensions      [turbulentEpsilon];
+
+internalField   uniform $epsilonInitial;
+
+boundaryField
+{
+    wall
+    {
+        type            epsilonWallFunction;
+        value           uniform $epsilonInitial;
+    }
+
+    #includeEtc "caseDicts/setConstraintTypes"
+}
 
 // ************************************************************************* //

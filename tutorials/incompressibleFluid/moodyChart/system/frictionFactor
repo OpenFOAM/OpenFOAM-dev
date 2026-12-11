@@ -23,15 +23,16 @@ nu       ${${FOAM_CASE}/constant/physicalProperties!nu};
 codeInclude
 #{
     #include "volFields.H"
-    #include "fvcDomainIntegrate.H"
+    #include "fvConstraints.H"
+    #include "meanVelocityForce.H"
     #include "OFstream.H"
     #include "OSspecific.H"
-    #include "fvModels.H"
 #};
 
 codeOptions
 #{
-    -I$(LIB_SRC)/finiteVolume/lnInclude
+    -I$(LIB_SRC)/finiteVolume/lnInclude \
+    -I$(LIB_SRC)/fvConstraints/lnInclude
 #};
 
 codeData
@@ -60,13 +61,26 @@ codeRead
 
 codeWrite
 #{
-    const volVectorField& U = mesh().lookupObject<volVectorField>("U");
-    const scalar Umean =
-        mag(fvc::domainIntegrate(U).value())/gSum(mesh().V()).value();
-    const scalar Re = Umean*$diameter / $nu;
+    const fvConstraints& constraints = fvConstraints::New(mesh());
 
-    const scalar gradP =
-        mesh().lookupObject<volInternalVectorField>("gradPUSu")[0].x();
+    const UPtrListDictionary<const fv::meanVelocityForce> mvfs
+    (
+         constraints.lookupType<const fv::meanVelocityForce>()
+    );
+
+    if (mvfs.size() != 1)
+    {
+        FatalErrorInFunction
+            << "Cannot find unique meanVelocityForce fvConstraint"
+            << exit(FatalError);
+    }
+
+    const fv::meanVelocityForce& mvf = mvfs[0];
+
+    const scalar Umean = mag(mvf.Ubar());
+    const scalar gradP = mvf.gradP();
+
+    const scalar Re = Umean*$diameter /$nu;
     const scalar fDarcy = gradP*$diameter /(0.5*sqr(Umean));
 
     file()<< mesh().time().userTimeValue() << tab

@@ -71,9 +71,10 @@ Foam::epsilonWallFunctionFvPatchScalarField::calculate
     {
         const label celli = patch().faceCells()[facei];
 
-        const scalar yPlus = Cmu25*y[facei]*sqrt(k[celli])/nuw[facei];
+        const scalar ry0 = Cmu25*sqrt(k[celli])/nuw[facei];
+        const scalar yPlus = ry0*y[facei];
 
-        if (yPlus > nutw.yPlusLam())
+        if (yPlus > nutw.yPlusLam(yPlus, ry0, facei))
         {
             G[facei] =
                 (nutw[facei] + nuw[facei])

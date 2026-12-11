@@ -18,8 +18,8 @@ solvers
 {
     p
     {
-        solver          GAMG;
-        smoother        GaussSeidel;
+        solver          PBiCGStab;
+        preconditioner  DIC;
         tolerance       1e-6;
         relTol          0.01;
     }
@@ -30,7 +30,7 @@ solvers
         relTol         0;
     }
 
-    "(U|k|omega)"
+    "(U|k|omega|epsilon)"
     {
         solver          smoothSolver;
         smoother        symGaussSeidel;
@@ -38,7 +38,7 @@ solvers
         relTol          0.01;
     }
 
-    "(U|k|omega)Final"
+    "(U|k|omega|epsilon)Final"
     {
         $U;
         relTol          0;
@@ -48,8 +48,8 @@ solvers
 PIMPLE
 {
     momentumPredictor yes;
-    nOuterCorrectors  5000;
-    nCorrectors       1;
+    nOuterCorrectors  500;
+    nCorrectors       0;
     nNonOrthogonalCorrectors 0;
     pRefCell          0;
     pRefValue         0;
@@ -64,8 +64,8 @@ relaxationFactors
     }
     equations
     {
-        U              0.7;
-        "(k|omega)"    0.7;
+        U              0.5;
+        "(k|omega|epsilon)" 0.7;
     }
 }
 

@@ -90,26 +90,27 @@ tmp<scalarField> nutUSpaldingWallFunctionFvPatchScalarField::calcUTau
 
             do
             {
-                scalar kUu = min(kappa_*magUp[facei]/ut, 50);
-                scalar fkUu = exp(kUu) - 1 - kUu*(1 + 0.5*kUu);
+                const scalar kUu = min(kappa_*magUp[facei]/ut, 50);
+                const scalar fkUu = exp(kUu) - 1 - kUu*(1 + 0.5*kUu);
 
-                scalar f =
-                    - ut*y[facei]/nuw[facei]
-                    + magUp[facei]/ut
-                    + 1/E_*(fkUu - 1.0/6.0*kUu*sqr(kUu));
+                // f(u+) = 0
+                const scalar f =
+                    - ut*y[facei]/nuw[facei]    // y+
+                    + magUp[facei]/ut           // u+
+                    + 1/E()*(fkUu - 1.0/6.0*kUu*sqr(kUu));
 
-                scalar df =
+                // df/du+
+                const scalar df =
                     y[facei]/nuw[facei]
                   + magUp[facei]/sqr(ut)
-                  + 1/E_*kUu*fkUu/ut;
+                  + 1/E()*kUu*fkUu/ut;
 
-                scalar uTauNew = ut + f/df;
+                const scalar uTauNew = ut + f/df;
                 err = mag((ut - uTauNew)/ut);
                 ut = uTauNew;
-
             } while (ut > rootVSmall && err > 0.01 && ++iter < 10);
 
-            uTau[facei] = max(0.0, ut);
+            uTau[facei] = max(ut, 0);
         }
     }
 
@@ -127,7 +128,7 @@ nutUSpaldingWallFunctionFvPatchScalarField
     const dictionary& dict
 )
 :
-    nutWallFunctionFvPatchScalarField(p, iF, dict)
+    nutUWallFunctionFvPatchScalarField(p, iF, dict)
 {}
 
 
@@ -140,7 +141,7 @@ nutUSpaldingWallFunctionFvPatchScalarField
     const fieldMapper& mapper
 )
 :
-    nutWallFunctionFvPatchScalarField(ptf, p, iF, mapper)
+    nutUWallFunctionFvPatchScalarField(ptf, p, iF, mapper)
 {}
 
 
@@ -151,7 +152,7 @@ nutUSpaldingWallFunctionFvPatchScalarField
     const DimensionedField<scalar, fvMesh>& iF
 )
 :
-    nutWallFunctionFvPatchScalarField(wfpsf, iF)
+    nutUWallFunctionFvPatchScalarField(wfpsf, iF)
 {}
 
 

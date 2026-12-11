@@ -17,7 +17,7 @@ then
     runApplication foamDictionary -set "endTime=10" system/controlDict
     runApplication -a foamDictionary -set "simulationType=RAS" \
                    constant/momentumTransport
-    cp 0/k 0/omega 0/nut 2
+    cp 0/k 0/omega 0/epsilon 0/nut 2
 
     runApplication -a foamRun
 

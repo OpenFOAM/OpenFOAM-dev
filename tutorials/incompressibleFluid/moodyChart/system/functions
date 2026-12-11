@@ -15,7 +15,6 @@ FoamFile
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #includeFunc frictionFactor
-#includeFunc writeObjects(gradPUSu)
 #includeFunc Uprofile
 
 // ************************************************************************* //

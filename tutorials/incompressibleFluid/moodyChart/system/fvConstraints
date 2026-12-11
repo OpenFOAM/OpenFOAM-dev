@@ -9,32 +9,36 @@ FoamFile
 {
     format      ascii;
     class       dictionary;
-    location    "constant";
-    object      gradP;
+    location    "system";
+    object      fvConstraints;
 }
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-type            semiImplicitSource;
-cellZone        all;
-volumeMode      specific;
-
-sources
+momentumForce
 {
-    U
+    type            meanVelocityForce;
+
+    cellZone        all;
+
+    Ubar
     {
-        explicit
-        {
-            type coded;
-            name gradP;
+        type    coded;
+        name    Ubar;
 
-            code
-            #{
-                return vector(6*pow(10, x - 7), 0, 0);
-            #};
-        }
-
-        implicit 0;
+        code
+        #{
+            if (x <= 2)
+            {
+                return vector(2000*pow(10, (x - 7)), 0, 0);
+            }
+            else
+            {
+                return vector(10*pow(10, (x - 7)/2), 0, 0);
+            }
+        #};
     }
+
+    #print
 }
 
 // ************************************************************************* //

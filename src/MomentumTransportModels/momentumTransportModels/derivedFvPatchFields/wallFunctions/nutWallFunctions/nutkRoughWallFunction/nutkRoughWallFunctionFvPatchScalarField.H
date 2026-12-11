@@ -2,7 +2,7 @@
   =========                 |
   \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
    \\    /   O peration     | Website:  https://openfoam.org
-    \\  /    A nd           | Copyright (C) 2011-2026 OpenFOAM Foundation
+    \\  /    A nd           | Copyright (C) 2026 OpenFOAM Foundation
      \\/     M anipulation  |
 -------------------------------------------------------------------------------
 License
@@ -25,43 +25,42 @@ Class
     Foam::nutkRoughWallFunctionFvPatchScalarField
 
 Description
-    This boundary condition provides a turbulent kinematic viscosity condition
-    when using wall functions for rough walls, based on turbulence kinetic
-    energy.  The condition manipulates the E parameter to account for roughness
-    effects.
+    Turbulent viscosity rough wall-function boundary condition
+    for high Reynolds number flows based on near-wall turbulence kinetic energy.
 
     Reference:
     \verbatim
-        Cebeci, T., & Bradshaw, P. (1977).
-        Momentum transfer in boundary layers.
-        Washington, DC, Hemisphere Publishing Corp.; New York,
-        McGraw-Hill Book Co., 1977. 407 p.
+        Greenshields, C. J., & Weller, H. G. (2026).
+        Notes on Computational Fluid Dynamics: General Principles.
+        Second Edition.
+        CFD Direct Ltd.: Reading, UK.
     \endverbatim
 
 Usage
     \table
         Property     | Description             | Required    | Default value
-        Ks           | sand-grain roughness height | yes     |
-        Cs           | roughness constant      | yes         |
+        r            | Roughness height [m]    | yes         |
+        R            | Roughness regularity coefficient | no | 0
     \endtable
 
     Parameter ranges
-    - roughness height (Ks) = sand-grain roughness (0 for smooth walls)
-    - roughness constant (Cs) = 0.5 - 1.0
+    - Roughness height r = 0 for smooth walls
+    - Roughness regularity coefficient R = 0 - ~120
+      - Fully irregular: 0
+      - Regular sand roughness: 120
 
     Example of the boundary condition specification:
     \verbatim
     <patchName>
     {
         type            nutkRoughWallFunction;
-        Ks              uniform 1e-5;
-        Cs              uniform 0.5;
+        r               uniform 1e-5;
         value           uniform 0;
     }
     \endverbatim
 
 See also
-    Foam::nutkWallFunctionFvPatchScalarField
+    Foam::nutWallFunctionFvPatchScalarField
 
 SourceFiles
     nutkRoughWallFunctionFvPatchScalarField.C
@@ -71,153 +70,16 @@ SourceFiles
 #ifndef nutkRoughWallFunctionFvPatchScalarField_H
 #define nutkRoughWallFunctionFvPatchScalarField_H
 
-#include "nutkWallFunctionFvPatchScalarField.H"
+#include "NutkWallFunctionFvPatchScalarField.H"
+#include "roughWallFunction.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 namespace Foam
 {
-
-/*---------------------------------------------------------------------------*\
-           Class nutkRoughWallFunctionFvPatchScalarField Declaration
-\*---------------------------------------------------------------------------*/
-
-class nutkRoughWallFunctionFvPatchScalarField
-:
-    public nutkWallFunctionFvPatchScalarField
-{
-    // Private Data
-
-        //- Roughness height
-        scalarField Ks_;
-
-        //- Roughness constant
-        scalarField Cs_;
-
-
-    // Private Member Functions
-
-        //- Return the roughness dependent E
-        scalar E(const scalar KsPlus, const scalar Cs) const;
-
-
-protected:
-
-    // Protected Member Functions
-
-        //- Calculate the turbulence viscosity
-        virtual tmp<scalarField> nut() const;
-
-
-public:
-
-    //- Runtime type information
-    TypeName("nutkRoughWallFunction");
-
-
-    // Constructors
-
-        //- Construct from patch, internal field and dictionary
-        nutkRoughWallFunctionFvPatchScalarField
-        (
-            const fvPatch&,
-            const DimensionedField<scalar, fvMesh>&,
-            const dictionary&
-        );
-
-        //- Construct by mapping given
-        //  nutkRoughWallFunctionFvPatchScalarField
-        //  onto a new patch
-        nutkRoughWallFunctionFvPatchScalarField
-        (
-            const nutkRoughWallFunctionFvPatchScalarField&,
-            const fvPatch&,
-            const DimensionedField<scalar, fvMesh>&,
-            const fieldMapper&
-        );
-
-        //- Disallow copy without setting internal field reference
-        nutkRoughWallFunctionFvPatchScalarField
-        (
-            const nutkRoughWallFunctionFvPatchScalarField&
-        ) = delete;
-
-        //- Copy constructor setting internal field reference
-        nutkRoughWallFunctionFvPatchScalarField
-        (
-            const nutkRoughWallFunctionFvPatchScalarField&,
-            const DimensionedField<scalar, fvMesh>&
-        );
-
-        //- Construct and return a clone setting internal field reference
-        virtual tmp<fvPatchScalarField> clone
-        (
-            const DimensionedField<scalar, fvMesh>& iF
-        ) const
-        {
-            return tmp<fvPatchScalarField>
-            (
-                new nutkRoughWallFunctionFvPatchScalarField(*this, iF)
-            );
-        }
-
-
-    // Member Functions
-
-        // Access functions
-
-            //- Return the roughness height
-            const scalarField& Ks() const
-            {
-                return Ks_;
-            }
-
-            //- Return reference to the roughness height to allow adjustment
-            scalarField& Ks()
-            {
-                return Ks_;
-            }
-
-
-            //- Return the roughness constant scale
-            const scalarField& Cs() const
-            {
-                return Cs_;
-            }
-
-            //- Return reference to the roughness constant to allow adjustment
-            scalarField& Cs()
-            {
-                return Cs_;
-            }
-
-
-        // Mapping functions
-
-            //- Map the given fvPatchField onto this fvPatchField
-            virtual void map(const fvPatchScalarField&, const fieldMapper&);
-
-            //- Reset the fvPatchField to the given fvPatchField
-            //  Used for mesh to mesh mapping
-            virtual void reset(const fvPatchScalarField&);
-
-
-        // I-O
-
-            //- Write
-            virtual void write(Ostream&) const;
-
-
-    // Member Operators
-
-        //- Inherit assignment
-        using nutkWallFunctionFvPatchScalarField::operator=;
-};
-
-
-// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
-
-} // End namespace Foam
+    typedef NutkWallFunctionFvPatchScalarField<roughWallFunction>
+        nutkRoughWallFunctionFvPatchScalarField;
+}
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
