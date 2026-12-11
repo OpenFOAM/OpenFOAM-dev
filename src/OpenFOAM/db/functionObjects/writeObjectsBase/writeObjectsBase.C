@@ -25,7 +25,6 @@ License
 
 #include "writeObjectsBase.H"
 #include "Time.H"
-#include "dictionary.H"
 
 // * * * * * * * * * * * * * * Static Data Members * * * * * * * * * * * * * //
 
@@ -65,7 +64,21 @@ Foam::wordList Foam::functionObjects::writeObjectsBase::objectNames()
 
             if (names.size())
             {
-                allNames.append(names);
+                forAll(names, i)
+                {
+                    // Filter out old-time fields from regular expression search
+                    if
+                    (
+                       !(
+                           names[i].size() > 2
+                        && names[i][names[i].size() - 1] == '0'
+                        && names[i][names[i].size() - 2] == '_'
+                        )
+                    )
+                    {
+                        allNames.append(names[i]);
+                    }
+                }
             }
             else
             {
