@@ -110,7 +110,7 @@ const
       - (
             this->alpha().boundaryField()[patchi]
            *this->thermo().kappa().boundaryField()[patchi]
-           /this->thermo().Cpv()[patchi]
+           /this->thermo().Cpv().boundaryField()[patchi]
            *this->thermo().he().boundaryField()[patchi].snGrad()
         );
 }
