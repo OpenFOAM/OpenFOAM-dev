@@ -243,6 +243,9 @@ public:
         //  i.e. rho = const
         virtual bool isochoric() const = 0;
 
+        //- Return true if energy type is enthalpy
+        virtual bool enthalpy() const = 0;
+
         //- Should the dpdt term be included in the enthalpy equation
         virtual Switch dpdt() const = 0;
 

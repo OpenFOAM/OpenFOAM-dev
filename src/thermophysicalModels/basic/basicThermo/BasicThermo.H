@@ -244,6 +244,12 @@ public:
             return MixtureType::thermoType::isochoric;
         }
 
+        //- Return true if energy type is enthalpy
+        virtual bool enthalpy() const
+        {
+            return MixtureType::thermoType::enthalpy();
+        }
+
 
         // Molecular properties
 

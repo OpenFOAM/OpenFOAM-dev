@@ -211,6 +211,12 @@ public:
             return true;
         }
 
+        //- Energy type is internal energy
+        virtual bool enthalpy() const
+        {
+            return false;
+        }
+
 
         // Molecular properties
 
