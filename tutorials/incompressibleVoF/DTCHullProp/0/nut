@@ -42,8 +42,7 @@ boundaryField
     "(hull|rudder)"
     {
         type            nutkRoughWallFunction;
-        Ks              uniform 100e-6;
-        Cs              uniform 0.5;
+        r               uniform 100e-6;
         value           $internalField;
     }
 }

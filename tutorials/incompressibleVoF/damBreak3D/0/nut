@@ -27,8 +27,7 @@ boundaryField
     walls
     {
         type            nutkRoughWallFunction;
-        Ks              uniform 0.0001;
-        Cs              uniform 0.5;
+        r               uniform 0.0001;
         value           $internalField;
     }
 }
