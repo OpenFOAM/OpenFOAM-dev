@@ -69,9 +69,7 @@ Fourier<TurbulenceThermophysicalTransportModel>::D
 ) const
 {
     FatalErrorInFunction
-        << type() << " supports single component systems only, " << nl
-        << "    for multi-component transport select"
-           " unityLewisFourier"
+        << type() << " supports single component systems only"
         << exit(FatalError);
 
     return tmp<volScalarField>(nullptr);
@@ -87,9 +85,7 @@ Fourier<TurbulenceThermophysicalTransportModel>::D
 ) const
 {
     FatalErrorInFunction
-        << type() << " supports single component systems only, " << nl
-        << "    for multi-component transport select"
-           " unityLewisFourier"
+        << type() << " supports single component systems only"
         << exit(FatalError);
 
     return tmp<scalarField>(nullptr);
@@ -104,9 +100,7 @@ Fourier<TurbulenceThermophysicalTransportModel>::DEff
 ) const
 {
     FatalErrorInFunction
-        << type() << " supports single component systems only, " << nl
-        << "    for multi-component transport select"
-           " unityLewisFourier"
+        << type() << " supports single component systems only"
         << exit(FatalError);
 
     return tmp<volScalarField>(nullptr);
@@ -122,9 +116,7 @@ Fourier<TurbulenceThermophysicalTransportModel>::DEff
 ) const
 {
     FatalErrorInFunction
-        << type() << " supports single component systems only, " << nl
-        << "    for multi-component transport select"
-           " unityLewisFourier"
+        << type() << " supports single component systems only"
         << exit(FatalError);
 
     return tmp<scalarField>(nullptr);
@@ -188,9 +180,7 @@ tmp<surfaceScalarField> Fourier<BasicThermophysicalTransportModel>::j
 ) const
 {
     FatalErrorInFunction
-        << type() << " supports single component systems only, " << nl
-        << "    for multi-component transport select"
-           " unityLewisFourier"
+        << type() << " supports single component systems only"
         << exit(FatalError);
 
     return tmp<surfaceScalarField>(nullptr);
@@ -205,9 +195,7 @@ tmp<scalarField> Fourier<BasicThermophysicalTransportModel>::j
 ) const
 {
     FatalErrorInFunction
-        << type() << " supports single component systems only, " << nl
-        << "    for multi-component transport select"
-           " unityLewisFourier"
+        << type() << " supports single component systems only"
         << exit(FatalError);
 
     return tmp<scalarField>(nullptr);
@@ -219,9 +207,7 @@ tmp<fvScalarMatrix>
 Fourier<BasicThermophysicalTransportModel>::divj(volScalarField& Yi) const
 {
     FatalErrorInFunction
-        << type() << " supports single component systems only, " << nl
-        << "    for multi-component transport select"
-           " unityLewisFourier"
+        << type() << " supports single component systems only"
         << exit(FatalError);
 
     return tmp<fvScalarMatrix>(nullptr);

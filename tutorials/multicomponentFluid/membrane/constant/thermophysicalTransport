@@ -18,6 +18,7 @@ RAS
 {
     model           nonUnityLewisEddyDiffusivity;
 
+    Le              1;
     Prt             0.85;
     Sct             0.7;
 }

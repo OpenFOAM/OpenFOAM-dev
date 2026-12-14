@@ -37,14 +37,14 @@ namespace laminarThermophysicalTransportModels
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
-template<class BasicThermophysicalTransportModel>
-unityLewisFourier<BasicThermophysicalTransportModel>::unityLewisFourier
+template<class laminarThermophysicalTransportModel>
+unityLewisFourier<laminarThermophysicalTransportModel>::unityLewisFourier
 (
     const momentumTransportModel& momentumTransport,
     const thermoModel& thermo
 )
 :
-    unityLewisFourier
+    LewisFourier<laminarThermophysicalTransportModel>
     (
         typeName,
         momentumTransport,
@@ -53,15 +53,15 @@ unityLewisFourier<BasicThermophysicalTransportModel>::unityLewisFourier
 {}
 
 
-template<class BasicThermophysicalTransportModel>
-unityLewisFourier<BasicThermophysicalTransportModel>::unityLewisFourier
+template<class laminarThermophysicalTransportModel>
+unityLewisFourier<laminarThermophysicalTransportModel>::unityLewisFourier
 (
     const word& type,
     const momentumTransportModel& momentumTransport,
     const thermoModel& thermo
 )
 :
-    laminarThermophysicalTransportModel<BasicThermophysicalTransportModel>
+    LewisFourier<laminarThermophysicalTransportModel>
     (
         type,
         momentumTransport,
@@ -72,16 +72,9 @@ unityLewisFourier<BasicThermophysicalTransportModel>::unityLewisFourier
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
-template<class BasicThermophysicalTransportModel>
-bool unityLewisFourier<BasicThermophysicalTransportModel>::read()
-{
-    return true;
-}
-
-
-template<class BasicThermophysicalTransportModel>
+template<class laminarThermophysicalTransportModel>
 tmp<surfaceScalarField>
-unityLewisFourier<BasicThermophysicalTransportModel>::q() const
+unityLewisFourier<laminarThermophysicalTransportModel>::q() const
 {
     return surfaceScalarField::New
     (
@@ -99,8 +92,8 @@ unityLewisFourier<BasicThermophysicalTransportModel>::q() const
 }
 
 
-template<class BasicThermophysicalTransportModel>
-tmp<scalarField> unityLewisFourier<BasicThermophysicalTransportModel>::q
+template<class laminarThermophysicalTransportModel>
+tmp<scalarField> unityLewisFourier<laminarThermophysicalTransportModel>::q
 (
     const label patchi
 )
@@ -116,9 +109,9 @@ const
 }
 
 
-template<class BasicThermophysicalTransportModel>
+template<class laminarThermophysicalTransportModel>
 tmp<fvScalarMatrix>
-unityLewisFourier<BasicThermophysicalTransportModel>::
+unityLewisFourier<laminarThermophysicalTransportModel>::
 divq(volScalarField& he) const
 {
     volScalarField alphahe
@@ -134,57 +127,21 @@ divq(volScalarField& he) const
 }
 
 
-template<class BasicThermophysicalTransportModel>
-tmp<surfaceScalarField> unityLewisFourier<BasicThermophysicalTransportModel>::j
-(
-    const volScalarField& Yi
-) const
-{
-    return surfaceScalarField::New
-    (
-        IOobject::groupName
-        (
-            word("j(", Yi.name(), ')'),
-            this->thermo().phaseName()
-        ),
-       -fvc::interpolate(this->alpha()*this->DEff(Yi))
-       *fvc::snGrad(Yi)
-    );
-}
-
-
-template<class BasicThermophysicalTransportModel>
-tmp<scalarField> unityLewisFourier<BasicThermophysicalTransportModel>::j
-(
-    const volScalarField& Yi,
-    const label patchi
-) const
-{
-    return
-      - (
-            this->alpha().boundaryField()[patchi]
-           *this->DEff(Yi, patchi)
-           *Yi.boundaryField()[patchi].snGrad()
-        );
-}
-
-
-template<class BasicThermophysicalTransportModel>
+template<class laminarThermophysicalTransportModel>
 tmp<fvScalarMatrix>
-unityLewisFourier<BasicThermophysicalTransportModel>::
+unityLewisFourier<laminarThermophysicalTransportModel>::
 divj(volScalarField& Yi) const
 {
-    return -fvm::laplacian(this->alpha()*this->DEff(Yi), Yi);
-}
+    if (!this->thermo().enthalpy() && !this->thermo().incompressible())
+    {
+        FatalErrorInFunction
+            << type()
+            << ": multicomponent transport in compressible fluids"
+               " with internalEnergy is not supported, use nonUnityLewisFourier"
+            << exit(FatalError);
+    }
 
-
-template<class BasicThermophysicalTransportModel>
-void unityLewisFourier<BasicThermophysicalTransportModel>::predict()
-{
-    laminarThermophysicalTransportModel
-    <
-        BasicThermophysicalTransportModel
-    >::predict();
+    return LewisFourier<laminarThermophysicalTransportModel>::divj(Yi);
 }
 
 

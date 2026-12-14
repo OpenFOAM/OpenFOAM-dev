@@ -111,9 +111,7 @@ eddyDiffusivity<TurbulenceThermophysicalTransportModel>::D
 ) const
 {
     FatalErrorInFunction
-        << type() << " supports single component systems only, " << nl
-        << "    for multi-component transport select"
-           " nonUnityLewisEddyDiffusivity or unityLewisEddyDiffusivity"
+        << type() << " supports single component systems only"
         << exit(FatalError);
 
     return tmp<volScalarField>(nullptr);
@@ -129,9 +127,7 @@ eddyDiffusivity<TurbulenceThermophysicalTransportModel>::D
 ) const
 {
     FatalErrorInFunction
-        << type() << " supports single component systems only, " << nl
-        << "    for multi-component transport select"
-           " nonUnityLewisEddyDiffusivity or unityLewisEddyDiffusivity"
+        << type() << " supports single component systems only"
         << exit(FatalError);
 
     return tmp<scalarField>(nullptr);
@@ -146,9 +142,7 @@ eddyDiffusivity<TurbulenceThermophysicalTransportModel>::DEff
 ) const
 {
     FatalErrorInFunction
-        << type() << " supports single component systems only, " << nl
-        << "    for multi-component transport select"
-           " nonUnityLewisEddyDiffusivity or unityLewisEddyDiffusivity"
+        << type() << " supports single component systems only"
         << exit(FatalError);
 
     return tmp<volScalarField>(nullptr);
@@ -164,9 +158,7 @@ eddyDiffusivity<TurbulenceThermophysicalTransportModel>::DEff
 ) const
 {
     FatalErrorInFunction
-        << type() << " supports single component systems only, " << nl
-        << "    for multi-component transport select"
-           " nonUnityLewisEddyDiffusivity or unityLewisEddyDiffusivity"
+        << type() << " supports single component systems only"
         << exit(FatalError);
 
     return tmp<scalarField>(nullptr);
@@ -228,9 +220,7 @@ eddyDiffusivity<TurbulenceThermophysicalTransportModel>::j
 ) const
 {
     FatalErrorInFunction
-        << type() << " supports single component systems only, " << nl
-        << "    for multi-component transport select"
-           " nonUnityLewisEddyDiffusivity or unityLewisEddyDiffusivity"
+        << type() << " supports single component systems only"
         << exit(FatalError);
 
     return tmp<surfaceScalarField>(nullptr);
@@ -246,9 +236,7 @@ eddyDiffusivity<TurbulenceThermophysicalTransportModel>::j
 ) const
 {
     FatalErrorInFunction
-        << type() << " supports single component systems only, " << nl
-        << "    for multi-component transport select"
-           " nonUnityLewisEddyDiffusivity or unityLewisEddyDiffusivity"
+        << type() << " supports single component systems only"
         << exit(FatalError);
 
     return tmp<scalarField>(nullptr);
@@ -263,9 +251,7 @@ eddyDiffusivity<TurbulenceThermophysicalTransportModel>::divj
 ) const
 {
     FatalErrorInFunction
-        << type() << " supports single component systems only, " << nl
-        << "    for multi-component transport select"
-           " nonUnityLewisEddyDiffusivity or unityLewisEddyDiffusivity"
+        << type() << " supports single component systems only"
         << exit(FatalError);
 
     return tmp<fvScalarMatrix>(nullptr);

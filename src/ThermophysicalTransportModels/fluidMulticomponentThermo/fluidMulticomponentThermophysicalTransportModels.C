@@ -2,7 +2,7 @@
   =========                 |
   \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
    \\    /   O peration     | Website:  https://openfoam.org
-    \\  /    A nd           | Copyright (C) 2020-2023 OpenFOAM Foundation
+    \\  /    A nd           | Copyright (C) 2020-2026 OpenFOAM Foundation
      \\/     M anipulation  |
 -------------------------------------------------------------------------------
 License
@@ -44,6 +44,9 @@ makeLaminarThermophysicalTransportModel(Fourier);
 
 #include "unityLewisFourier.H"
 makeLaminarThermophysicalTransportModel(unityLewisFourier);
+
+#include "nonUnityLewisFourier.H"
+makeLaminarThermophysicalTransportModel(nonUnityLewisFourier);
 
 #include "FickianFourier.H"
 makeLaminarThermophysicalTransportModel(FickianFourier);

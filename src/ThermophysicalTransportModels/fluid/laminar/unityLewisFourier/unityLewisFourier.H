@@ -25,8 +25,15 @@ Class
     Foam::laminarThermophysicalTransportModels::unityLewisFourier
 
 Description
-    unityLewisFourier's energy gradient heat flux model for laminar flow.
-    Specie fluxes are computed assuming a unity turbulent Lewis number.
+    Efficient but approximate energy gradient heat flux model for laminar flow
+    with specie fluxes computed assuming unity Lewis number.
+
+    Heat flux computed from the energy gradient is fully-implicit and hence
+    efficient, robust and stable but approximate and inconsistent for
+    non-uniform heat-capacity leading to conjugate heat-transfer conservation
+    errors.  Additionally for multicomponent systems this approximate form is
+    only applicable for enthalpy solution and cannot be used with internal
+    energy.
 
 SourceFiles
     unityLewisFourier.C
@@ -36,7 +43,7 @@ SourceFiles
 #ifndef unityLewisFourier_H
 #define unityLewisFourier_H
 
-#include "laminarThermophysicalTransportModel.H"
+#include "LewisFourier.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -46,27 +53,25 @@ namespace laminarThermophysicalTransportModels
 {
 
 /*---------------------------------------------------------------------------*\
-                           Class unityLewisFourier Declaration
+                      Class unityLewisFourier Declaration
 \*---------------------------------------------------------------------------*/
 
-template<class BasicThermophysicalTransportModel>
+template<class laminarThermophysicalTransportModel>
 class unityLewisFourier
 :
-    public laminarThermophysicalTransportModel
-    <
-        BasicThermophysicalTransportModel
-    >
+    public LewisFourier<laminarThermophysicalTransportModel>
 {
 
 public:
 
-    typedef typename BasicThermophysicalTransportModel::alphaField
+    typedef typename laminarThermophysicalTransportModel::alphaField
         alphaField;
 
-    typedef typename BasicThermophysicalTransportModel::momentumTransportModel
+    typedef typename
+        laminarThermophysicalTransportModel::momentumTransportModel
         momentumTransportModel;
 
-    typedef typename BasicThermophysicalTransportModel::thermoModel
+    typedef typename laminarThermophysicalTransportModel::thermoModel
         thermoModel;
 
 
@@ -99,9 +104,6 @@ public:
 
 
     // Member Functions
-
-        //- Read thermophysicalTransport dictionary
-        virtual bool read();
 
         //- Mass diffusivity
         //  for a given specie mass-fraction [kg/m/s]
@@ -160,22 +162,8 @@ public:
         //- Return the source term for the energy equation
         virtual tmp<fvScalarMatrix> divq(volScalarField& he) const;
 
-        //- Return the specie flux for the given specie mass-fraction [kg/m^2/s]
-        virtual tmp<surfaceScalarField> j(const volScalarField& Yi) const;
-
-        //- Return the specie flux
-        //  for the given specie mass-fraction for patch [kg/m^2/s]
-        virtual tmp<scalarField> j
-        (
-            const volScalarField& Yi,
-            const label patchi
-        ) const;
-
         //- Return the source term for the given specie mass-fraction equation
         virtual tmp<fvScalarMatrix> divj(volScalarField& Yi) const;
-
-        //- Correct the unityLewisFourier viscosity
-        virtual void predict();
 };
 
 

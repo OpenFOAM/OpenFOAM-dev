@@ -34,19 +34,6 @@ namespace Foam
 namespace turbulenceThermophysicalTransportModels
 {
 
-// * * * * * * * * * * * * Protected Member Functions  * * * * * * * * * * * //
-
-template<class TurbulenceThermophysicalTransportModel>
-void unityLewisEddyDiffusivity<TurbulenceThermophysicalTransportModel>::
-correctAlphat()
-{
-    alphat_ =
-        this->momentumTransport().rho()
-       *this->momentumTransport().nut()/Prt_;
-    alphat_.correctBoundaryConditions();
-}
-
-
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class TurbulenceThermophysicalTransportModel>
@@ -78,57 +65,17 @@ unityLewisEddyDiffusivity
     const bool allowDefaultPrt
 )
 :
-    TurbulenceThermophysicalTransportModel
+    LewisEddyDiffusivity<TurbulenceThermophysicalTransportModel>
     (
         type,
         momentumTransport,
-        thermo
-    ),
-
-    Prt_
-    (
+        thermo,
         allowDefaultPrt
-      ? dimensioned<scalar>("Prt", dimless, this->typeDict(type), 1)
-      : dimensioned<scalar>("Prt", dimless, this->typeDict(type))
-    ),
-
-    alphat_
-    (
-        IOobject
-        (
-            IOobject::groupName
-            (
-                "alphat",
-                thermo.phaseName()
-            ),
-            momentumTransport.time().name(),
-            momentumTransport.mesh(),
-            IOobject::MUST_READ,
-            IOobject::AUTO_WRITE
-        ),
-        momentumTransport.mesh(),
-        dimensions::dynamicDiffusivity
     )
 {}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
-
-template<class TurbulenceThermophysicalTransportModel>
-bool unityLewisEddyDiffusivity<TurbulenceThermophysicalTransportModel>::read()
-{
-    if (TurbulenceThermophysicalTransportModel::read())
-    {
-        Prt_.readIfPresent(this->typeDict());
-
-        return true;
-    }
-    else
-    {
-        return false;
-    }
-}
-
 
 template<class TurbulenceThermophysicalTransportModel>
 tmp<surfaceScalarField>
@@ -175,58 +122,26 @@ unityLewisEddyDiffusivity<TurbulenceThermophysicalTransportModel>::divq
 
 
 template<class TurbulenceThermophysicalTransportModel>
-tmp<surfaceScalarField>
-unityLewisEddyDiffusivity<TurbulenceThermophysicalTransportModel>::j
-(
-    const volScalarField& Yi
-) const
-{
-    return surfaceScalarField::New
-    (
-        IOobject::groupName
-        (
-            word("j(", Yi.name(), ')'),
-            this->thermo().phaseName()
-        ),
-       -fvc::interpolate(this->DEff(Yi)*this->alpha())*fvc::snGrad(Yi)
-    );
-}
-
-
-template<class TurbulenceThermophysicalTransportModel>
-tmp<scalarField>
-unityLewisEddyDiffusivity<TurbulenceThermophysicalTransportModel>::j
-(
-    const volScalarField& Yi,
-    const label patchi
-) const
-{
-    return
-      - (
-            this->alpha().boundaryField()[patchi]
-           *this->DEff(Yi, patchi)
-           *Yi.boundaryField()[patchi].snGrad()
-        );
-}
-
-
-template<class TurbulenceThermophysicalTransportModel>
 tmp<fvScalarMatrix>
 unityLewisEddyDiffusivity<TurbulenceThermophysicalTransportModel>::divj
 (
     volScalarField& Yi
 ) const
 {
-    return -fvm::laplacian(this->alpha()*this->DEff(Yi), Yi);
-}
+    if (!this->thermo().enthalpy() && !this->thermo().incompressible())
+    {
+        FatalErrorInFunction
+            << type()
+            << ": multicomponent transport in compressible fluids"
+               " with internalEnergy is not supported,"
+               " use nonUnityLewisEddyDiffusivity"
+            << exit(FatalError);
+    }
 
-
-template<class TurbulenceThermophysicalTransportModel>
-void unityLewisEddyDiffusivity<TurbulenceThermophysicalTransportModel>::
-predict()
-{
-    TurbulenceThermophysicalTransportModel::predict();
-    correctAlphat();
+    return LewisEddyDiffusivity<TurbulenceThermophysicalTransportModel>::divj
+    (
+        Yi
+    );
 }
 
 

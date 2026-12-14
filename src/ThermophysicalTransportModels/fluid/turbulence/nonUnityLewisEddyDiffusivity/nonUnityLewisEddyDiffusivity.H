@@ -25,10 +25,10 @@ Class
     Foam::turbulenceThermophysicalTransportModels::nonUnityLewisEddyDiffusivity
 
 Description
-    Non-unity-Lewis-Eddy-diffusivity based temperature gradient heat flux model
-    for RAS or LES of turbulent flow. Allows independent specification of
-    turbulent Prandtl and Schmidt numbers.  Unity laminar Lewis number is
-    assumed.
+    Efficient but approximate energy gradient heat flux model for RAS or LES of
+    turbulent flow using an eddy-diffusivity.  Specie fluxes are computed with
+    the specified laminar Lewis number and turbulent Prandtl and Schmidt
+    numbers.
 
     The heat flux source is implemented as an implicit energy correction to the
     temperature gradient based flux source.  At convergence the energy
@@ -36,9 +36,10 @@ Description
 
 Usage
     \verbatim
-    LES
+    RAS
     {
         model           nonUnityLewisEddyDiffusivity;
+        Le              0.9;
         Prt             0.85;
         Sct             0.7;
     }
@@ -52,7 +53,7 @@ SourceFiles
 #ifndef nonUnityLewisEddyDiffusivity_H
 #define nonUnityLewisEddyDiffusivity_H
 
-#include "unityLewisEddyDiffusivity.H"
+#include "LewisEddyDiffusivity.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -68,7 +69,7 @@ namespace turbulenceThermophysicalTransportModels
 template<class TurbulenceThermophysicalTransportModel>
 class nonUnityLewisEddyDiffusivity
 :
-    public unityLewisEddyDiffusivity<TurbulenceThermophysicalTransportModel>
+    public LewisEddyDiffusivity<TurbulenceThermophysicalTransportModel>
 {
 
 protected:
@@ -76,6 +77,9 @@ protected:
     // Protected data
 
         // Model coefficients
+
+            //- Laminar Lewis number []
+            dimensionedScalar Le_;
 
             //- Turbulent Schmidt number []
             dimensionedScalar Sct_;
@@ -119,6 +123,30 @@ public:
         //- Read thermophysicalTransport dictionary
         virtual bool read();
 
+        //- Mass diffusivity
+        //  for a given specie mass-fraction [kg/m/s]
+        virtual tmp<volScalarField> D(const volScalarField& Yi) const
+        {
+            return volScalarField::New
+            (
+                "D",
+                this->thermo().kappa()/(Le_*this->thermo().Cp())
+            );
+        }
+
+        //- Mass diffusivity
+        //  for a given specie mass-fraction for patch [kg/m/s]
+        virtual tmp<scalarField> D
+        (
+            const volScalarField& Yi,
+            const label patchi
+        ) const
+        {
+            return
+                this->thermo().kappa().boundaryField()[patchi]
+               /(Le_.value()*this->thermo().Cp().boundaryField()[patchi]);
+        }
+
         //- Effective mass diffusion coefficient
         //  for a given specie mass-fraction [kg/m/s]
         virtual tmp<volScalarField> DEff(const volScalarField& Yi) const
@@ -126,7 +154,7 @@ public:
             return volScalarField::New
             (
                 "DEff",
-                this->D(Yi)
+                D(Yi)
               + this->Prt_/Sct_*this->alphat()
             );
         }
@@ -140,7 +168,7 @@ public:
         ) const
         {
             return
-                this->D(Yi, patchi)
+                D(Yi, patchi)
               + this->Prt_.value()/Sct_.value()*this->alphat(patchi);
         }
 

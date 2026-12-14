@@ -48,7 +48,7 @@ nonUnityLewisEddyDiffusivity
     const word& type
 )
 :
-    unityLewisEddyDiffusivity<TurbulenceThermophysicalTransportModel>
+    LewisEddyDiffusivity<TurbulenceThermophysicalTransportModel>
     (
         type,
         momentumTransport,
@@ -56,6 +56,7 @@ nonUnityLewisEddyDiffusivity
         false
     ),
 
+    Le_("Le", dimless, this->typeDict(type)),
     Sct_("Sct", dimless, this->typeDict(type))
 {}
 
@@ -68,10 +69,11 @@ nonUnityLewisEddyDiffusivity<TurbulenceThermophysicalTransportModel>::read()
 {
     if
     (
-        unityLewisEddyDiffusivity<TurbulenceThermophysicalTransportModel>
+        LewisEddyDiffusivity<TurbulenceThermophysicalTransportModel>
         ::read()
     )
     {
+        Le_.read(this->typeDict());
         Sct_.read(this->typeDict());
 
         return true;
@@ -102,11 +104,12 @@ nonUnityLewisEddyDiffusivity<TurbulenceThermophysicalTransportModel>::q() const
     );
 
     const PtrList<volScalarField>& Y = this->thermo().Y();
-    const volScalarField& p = this->thermo().p();
-    const volScalarField& T = this->thermo().T();
 
     if (Y.size())
     {
+        const volScalarField& p = this->thermo().p();
+        const volScalarField& T = this->thermo().T();
+
         surfaceScalarField hGradY
         (
             surfaceScalarField::New
@@ -160,11 +163,15 @@ nonUnityLewisEddyDiffusivity<TurbulenceThermophysicalTransportModel>::q
     );
 
     const PtrList<volScalarField>& Y = this->thermo().Y();
-    const fvPatchScalarField& p = this->thermo().p().boundaryField()[patchi];
-    const fvPatchScalarField& T = this->thermo().T().boundaryField()[patchi];
 
     if (Y.size())
     {
+        const fvPatchScalarField& p =
+            this->thermo().p().boundaryField()[patchi];
+
+        const fvPatchScalarField& T =
+            this->thermo().T().boundaryField()[patchi];
+
         scalarField hGradY(tmpq->size(), scalar(0));
 
         forAll(Y, i)
@@ -175,14 +182,7 @@ nonUnityLewisEddyDiffusivity<TurbulenceThermophysicalTransportModel>::q
         }
 
         tmpq.ref() -=
-            (
-                this->alpha().boundaryField()[patchi]
-               *(
-                    this->thermo().kappa().boundaryField()[patchi]
-                   /this->thermo().Cp().boundaryField()[patchi]
-                  + (this->Prt_.value()/Sct_.value())*this->alphat(patchi)
-                )
-            )*hGradY;
+            this->alpha().boundaryField()[patchi]*DEff(Y[0], patchi)*hGradY;
     }
 
     return tmpq;
@@ -205,43 +205,38 @@ nonUnityLewisEddyDiffusivity<TurbulenceThermophysicalTransportModel>::divq
         )
     );
 
-    const PtrList<volScalarField>& Y = this->thermo().Y();
-
     tmpDivq.ref() -=
         fvm::laplacianCorrection(this->alpha()*this->alphaEff(), he);
 
-    surfaceScalarField hGradY
-    (
-        surfaceScalarField::New
-        (
-            "hGradY",
-            he.mesh(),
-            dimensionedScalar(he.dimensions()/dimensions::length, 0)
-        )
-    );
+    const PtrList<volScalarField>& Y = this->thermo().Y();
 
-    forAll(Y, i)
+    if (Y.size())
     {
-        const volScalarField hi
+        surfaceScalarField hGradY
         (
-            this->thermo().hsi(i, this->thermo().p(), this->thermo().T())
-        );
-
-        hGradY += fvc::interpolate(hi)*fvc::snGrad(Y[i]);
-    }
-
-    tmpDivq.ref() -=
-        fvi::div
-        (
-            fvc::interpolate
+            surfaceScalarField::New
             (
-                this->alpha()
-               *(
-                    this->thermo().kappa()/this->thermo().Cp()
-                  + (this->Prt_/Sct_)*this->alphat()
-               )
-            )*hGradY*he.mesh().magSf()
+                "hGradY",
+                he.mesh(),
+                dimensionedScalar(he.dimensions()/dimensions::length, 0)
+            )
         );
+
+        forAll(Y, i)
+        {
+            const volScalarField hi
+            (
+                this->thermo().hsi(i, this->thermo().p(), this->thermo().T())
+            );
+
+            hGradY += fvc::interpolate(hi)*fvc::snGrad(Y[i]);
+        }
+
+        tmpDivq.ref() -= fvi::div
+        (
+            fvc::interpolate(this->alpha()*DEff(Y[0]))*hGradY*he.mesh().magSf()
+        );
+    }
 
     return tmpDivq;
 }

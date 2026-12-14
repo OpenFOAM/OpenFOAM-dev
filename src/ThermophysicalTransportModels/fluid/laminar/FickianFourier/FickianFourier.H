@@ -119,16 +119,6 @@ class FickianFourier
     >
 {
 
-protected:
-
-    // Protected data
-
-        // Model coefficients
-
-            //- Turbulent Schmidt number []
-            dimensionedScalar Sct_;
-
-
 public:
 
     typedef typename laminarThermophysicalTransportModel::alphaField
