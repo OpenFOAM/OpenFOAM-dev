@@ -70,8 +70,8 @@ SourceFiles
 #ifndef nutkRoughWallFunctionFvPatchScalarField_H
 #define nutkRoughWallFunctionFvPatchScalarField_H
 
-#include "NutkWallFunctionFvPatchScalarField.H"
 #include "roughWallFunction.H"
+#include "NutkWallFunctionFvPatchScalarField.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
