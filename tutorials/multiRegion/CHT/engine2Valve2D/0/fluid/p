@@ -40,8 +40,6 @@ boundaryField
         }
         value           $internalField;
         psi             psi;
-        rho             rho;
-        gamma           1.4;
     }
 
     outlet
@@ -64,8 +62,6 @@ boundaryField
         }
         value           $internalField;
         psi             psi;
-        rho             rho;
-        gamma           1.4;
     }
 
     mappedWalls

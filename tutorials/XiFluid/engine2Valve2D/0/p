@@ -46,9 +46,7 @@ boundaryField
             interpolationScheme linear;
         }
         value           $internalField;
-        psi             psi;
-        rho             rho;
-        gamma           1.4;
+        psi             psi.u;
     }
 
     outlet
@@ -70,9 +68,7 @@ boundaryField
             interpolationScheme linear;
         }
         value           $internalField;
-        psi             psi;
-        rho             rho;
-        gamma           1.4;
+        psi             psi.b;
     }
 
     piston
