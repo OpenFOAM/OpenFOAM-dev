@@ -92,7 +92,7 @@ dynamicLagrangian<BasicMomentumTransportModel>::dynamicLagrangian
             IOobject::AUTO_WRITE
         ),
         this->mesh_,
-        dimless
+        pow4(dimensions::velocity)
     ),
     fmm_
     (
@@ -105,7 +105,7 @@ dynamicLagrangian<BasicMomentumTransportModel>::dynamicLagrangian
             IOobject::AUTO_WRITE
         ),
         this->mesh_,
-        dimless
+        pow4(dimensions::velocity)
     ),
     theta_("theta", this->typeDict(type), 1.5),
 
