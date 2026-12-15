@@ -35,7 +35,6 @@ Usage
         phi          | Flux field name            | no          | phi
         rho          | Density field name         | no          | rho
         psi          | Compressibility field name | no          | none
-        gamma        | (Cp/Cv)                    | no          | 1
         p0           | Total pressure as a function of time | yes |
     \endtable
 
@@ -95,8 +94,11 @@ class uniformTotalPressureFvPatchScalarField
         //- Name of the compressibility field used to calculate the wave speed
         word psiName_;
 
-        //- Heat capacity ratio
-        scalar gamma_;
+        //- Name of Cp field derived from psiName_
+        word CpName_;
+
+        //- Name of Cv field derived from psiName_
+        word CvName_;
 
         //- Table of time vs total pressure, including the bounding treatment
         autoPtr<Function1<scalar>> p0_;
@@ -154,34 +156,6 @@ public:
 
 
     // Member Functions
-
-        // Access
-
-            //- Return the name of the velocity field
-            const word& UName() const
-            {
-                return UName_;
-            }
-
-            //- Return reference to the name of the velocity field
-            //  to allow adjustment
-            word& UName()
-            {
-                return UName_;
-            }
-
-            //- Return the heat capacity ratio
-            scalar gamma() const
-            {
-                return gamma_;
-            }
-
-            //- Return reference to the heat capacity ratio to allow adjustment
-            scalar& gamma()
-            {
-                return gamma_;
-            }
-
 
         // Evaluation functions
 

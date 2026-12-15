@@ -44,7 +44,8 @@ uniformTotalPressureFvPatchScalarField
     phiName_(dict.lookupOrDefault<word>("phi", "phi")),
     rhoName_(dict.lookupOrDefault<word>("rho", "rho")),
     psiName_(dict.lookupOrDefault<word>("psi", "none")),
-    gamma_(psiName_ != "none" ? dict.lookup<scalar>("gamma", dimless) : 1),
+    CpName_(IOobject::groupName("Cp", IOobject::group(psiName_))),
+    CvName_(IOobject::groupName("Cv", IOobject::group(psiName_))),
     p0_
     (
         Function1<scalar>::New
@@ -84,7 +85,8 @@ uniformTotalPressureFvPatchScalarField
     phiName_(ptf.phiName_),
     rhoName_(ptf.rhoName_),
     psiName_(ptf.psiName_),
-    gamma_(ptf.gamma_),
+    CpName_(ptf.CpName_),
+    CvName_(ptf.CvName_),
     p0_(ptf.p0_, false)
 {
     // Set the patch pressure to the current total pressure
@@ -105,7 +107,8 @@ uniformTotalPressureFvPatchScalarField
     phiName_(ptf.phiName_),
     rhoName_(ptf.rhoName_),
     psiName_(ptf.psiName_),
-    gamma_(ptf.gamma_),
+    CpName_(ptf.CpName_),
+    CvName_(ptf.CvName_),
     p0_(ptf.p0_, false)
 {}
 
@@ -145,26 +148,20 @@ void Foam::uniformTotalPressureFvPatchScalarField::updateCoeffs
             const fvPatchField<scalar>& psip =
                 patch().lookupPatchField<volScalarField, scalar>(psiName_);
 
-            if (gamma_ > 1)
-            {
-                scalar gM1ByG = (gamma_ - 1)/gamma_;
+            const fvPatchField<scalar>& Cpp =
+                patch().lookupPatchField<volScalarField, scalar>(CpName_);
 
-                operator==
-                (
-                    p0
-                   /pow
-                    (
-                        (1.0 + 0.5*psip*gM1ByG*neg(phip)*magSqr(Up)),
-                        1.0/gM1ByG
-                    )
-                );
-            }
-            else
-            {
-                operator==(p0/(1.0 + 0.5*psip*neg(phip)*magSqr(Up)));
-            }
+            const fvPatchField<scalar>& Cvp =
+                patch().lookupPatchField<volScalarField, scalar>(CvName_);
+
+            const scalarField gamma(Cpp/Cvp);
+            const scalarField gM1ByG = (gamma - 1)/gamma;
+
+            operator==
+            (
+                p0/pow((1 + 0.5*psip*gM1ByG*neg(phip)*magSqr(Up)), 1/gM1ByG)
+            );
         }
-
     }
     else if (internalField().dimensions() == dimensions::kinematicPressure)
     {
@@ -203,7 +200,6 @@ void Foam::uniformTotalPressureFvPatchScalarField::write(Ostream& os) const
     writeEntryIfDifferent<word>(os, "phi", "phi", phiName_);
     writeEntry(os, "rho", rhoName_);
     writeEntry(os, "psi", psiName_);
-    writeEntry(os, "gamma", gamma_);
     writeEntry
     (
         os,
