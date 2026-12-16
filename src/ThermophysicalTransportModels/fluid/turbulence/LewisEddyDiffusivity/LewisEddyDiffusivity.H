@@ -75,11 +75,23 @@ protected:
         //  Used for the implicit energy correction on the temperature laplacian
         tmp<volScalarField> alphaEff() const
         {
-            return volScalarField::New
-            (
-                "alphaEff",
-                this->thermo().kappa()/this->thermo().Cpv() + alphat()
-            );
+            if (this->thermo().enthalpy())
+            {
+                return volScalarField::New
+                (
+                    "alphaEff",
+                    this->thermo().kappa()/this->thermo().Cp() + alphat()
+                );
+            }
+            else
+            {
+                return volScalarField::New
+                (
+                    "alphaEff",
+                    (this->thermo().kappa() + this->thermo().Cp()*alphat())
+                   /this->thermo().Cv()
+                );
+            }
         }
 
 
@@ -160,10 +172,21 @@ public:
         //  of mixture for a patch [kg/m/s]
         virtual tmp<scalarField> alphaEff(const label patchi) const
         {
-            return
-                this->thermo().kappa().boundaryField()[patchi]
-               /this->thermo().Cpv().boundaryField()[patchi]
-             + alphat(patchi);
+            if (this->thermo().enthalpy())
+            {
+                return
+                    this->thermo().kappa().boundaryField()[patchi]
+                   /this->thermo().Cp().boundaryField()[patchi]
+                 + alphat(patchi);
+            }
+            else
+            {
+                return
+                (
+                    this->thermo().kappa().boundaryField()[patchi]
+                  + this->thermo().Cp().boundaryField()[patchi]*alphat(patchi)
+                )/this->thermo().Cv().boundaryField()[patchi];
+            }
         }
 
         //- Mass diffusivity

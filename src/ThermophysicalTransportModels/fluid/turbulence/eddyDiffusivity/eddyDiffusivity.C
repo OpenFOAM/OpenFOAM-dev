@@ -34,18 +34,6 @@ namespace Foam
 namespace turbulenceThermophysicalTransportModels
 {
 
-// * * * * * * * * * * * * Protected Member Functions  * * * * * * * * * * * //
-
-template<class TurbulenceThermophysicalTransportModel>
-void eddyDiffusivity<TurbulenceThermophysicalTransportModel>::correctAlphat()
-{
-    alphat_ =
-        this->momentumTransport().rho()
-       *this->momentumTransport().nut()/Prt_;
-    alphat_.correctBoundaryConditions();
-}
-
-
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class TurbulenceThermophysicalTransportModel>
@@ -56,52 +44,17 @@ eddyDiffusivity<TurbulenceThermophysicalTransportModel>::eddyDiffusivity
     const word& type
 )
 :
-    TurbulenceThermophysicalTransportModel
+    LewisEddyDiffusivity<TurbulenceThermophysicalTransportModel>
     (
         type,
         momentumTransport,
-        thermo
-    ),
-
-    Prt_("Prt", dimless, this->typeDict(type)),
-
-    alphat_
-    (
-        IOobject
-        (
-            IOobject::groupName
-            (
-                "alphat",
-                this->thermo().phaseName()
-            ),
-            momentumTransport.time().name(),
-            momentumTransport.mesh(),
-            IOobject::MUST_READ,
-            IOobject::AUTO_WRITE
-        ),
-        momentumTransport.mesh(),
-        dimensions::dynamicDiffusivity
+        thermo,
+        false
     )
 {}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
-
-template<class TurbulenceThermophysicalTransportModel>
-bool eddyDiffusivity<TurbulenceThermophysicalTransportModel>::read()
-{
-    if (TurbulenceThermophysicalTransportModel::read())
-    {
-        Prt_.read(this->typeDict());
-
-        return true;
-    }
-    else
-    {
-        return false;
-    }
-}
-
 
 template<class TurbulenceThermophysicalTransportModel>
 tmp<volScalarField>
@@ -255,14 +208,6 @@ eddyDiffusivity<TurbulenceThermophysicalTransportModel>::divj
         << exit(FatalError);
 
     return tmp<fvScalarMatrix>(nullptr);
-}
-
-
-template<class TurbulenceThermophysicalTransportModel>
-void eddyDiffusivity<TurbulenceThermophysicalTransportModel>::predict()
-{
-    TurbulenceThermophysicalTransportModel::predict();
-    correctAlphat();
 }
 
 

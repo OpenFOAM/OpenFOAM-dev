@@ -49,6 +49,8 @@ SourceFiles
 #ifndef eddyDiffusivity_H
 #define eddyDiffusivity_H
 
+#include "LewisEddyDiffusivity.H"
+
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 namespace Foam
@@ -63,39 +65,8 @@ namespace turbulenceThermophysicalTransportModels
 template<class TurbulenceThermophysicalTransportModel>
 class eddyDiffusivity
 :
-    public TurbulenceThermophysicalTransportModel
+    public LewisEddyDiffusivity<TurbulenceThermophysicalTransportModel>
 {
-
-protected:
-
-    // Protected data
-
-        // Model coefficients
-
-            //- Turbulent Prandtl number []
-            dimensionedScalar Prt_;
-
-        // Fields
-
-            //- Turbulent thermal diffusivity of enthalpy [kg/m/s]
-            volScalarField alphat_;
-
-
-    // Protected Member Functions
-
-        virtual void correctAlphat();
-
-        //- Effective thermal turbulent diffusivity of mixture [kg/m/s]
-        //  Used for the implicit energy correction on the temperature laplacian
-        tmp<volScalarField> alphaEff() const
-        {
-            return volScalarField::New
-            (
-                "alphaEff",
-                this->thermo().kappa()/this->thermo().Cpv() + alphat()
-            );
-        }
-
 
 public:
 
@@ -131,47 +102,6 @@ public:
 
 
     // Member Functions
-
-        //- Read thermophysicalTransport dictionary
-        virtual bool read();
-
-        //- Turbulent thermal diffusivity for enthalpy [kg/m/s]
-        virtual tmp<volScalarField> alphat() const
-        {
-            return alphat_;
-        }
-
-        //- Turbulent thermal diffusivity for enthalpy for a patch [kg/m/s]
-        virtual tmp<scalarField> alphat(const label patchi) const
-        {
-            return alphat()().boundaryField()[patchi];
-        }
-
-        //- Effective thermal turbulent conductivity
-        //  of mixture [W/m/K]
-        virtual tmp<volScalarField> kappaEff() const
-        {
-            return this->thermo().kappa() + this->thermo().Cp()*alphat();
-        }
-
-        //- Effective thermal turbulent conductivity
-        //  of mixture for patch [W/m/K]
-        virtual tmp<scalarField> kappaEff(const label patchi) const
-        {
-            return
-                this->thermo().kappa().boundaryField()[patchi]
-              + this->thermo().Cp().boundaryField()[patchi]*alphat(patchi);
-        }
-
-        //- Effective thermal turbulent diffusivity
-        //  of mixture for a patch [kg/m/s]
-        virtual tmp<scalarField> alphaEff(const label patchi) const
-        {
-            return
-                this->thermo().kappa().boundaryField()[patchi]
-               /this->thermo().Cpv().boundaryField()[patchi]
-             + alphat(patchi);
-        }
 
         //- Mass diffusivity
         //  for a given specie mass-fraction [kg/m/s]
@@ -219,9 +149,6 @@ public:
 
         //- Return the source term for the given specie mass-fraction equation
         virtual tmp<fvScalarMatrix> divj(volScalarField& Yi) const;
-
-        //- Correct the eddyDiffusivity viscosity
-        virtual void predict();
 };
 
 
