@@ -51,7 +51,6 @@ Usage
         phi          | flux field name         | no          | phi
         rho          | density field name      | no          | rho
         psi          | compressibility field name | no       | psi
-        gamma        | ratio of specific heats (Cp/Cv) | yes |
     \endtable
 
     Example of the boundary condition specification:
@@ -61,7 +60,6 @@ Usage
         type            waveTransmissive;
         phi             phi;
         psi             psi;
-        gamma           1.4;
     }
     \endverbatim
 
@@ -92,14 +90,16 @@ class waveTransmissiveFvPatchField
 :
     public advectiveFvPatchField<Type>
 {
-
     // Private Data
 
         //- Name of the compressibility field used to calculate the wave speed
-        word psiName_;
+        const word psiName_;
 
-        //- Heat capacity ratio
-        scalar gamma_;
+        //- Name of Cp field derived from psiName_
+        const word CpName_;
+
+        //- Name of Cv field derived from psiName_
+        const word CvName_;
 
 
 public:

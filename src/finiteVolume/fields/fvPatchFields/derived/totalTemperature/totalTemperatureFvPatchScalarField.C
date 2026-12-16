@@ -42,7 +42,8 @@ Foam::totalTemperatureFvPatchScalarField::totalTemperatureFvPatchScalarField
     UName_(dict.lookupOrDefault<word>("U", "U")),
     phiName_(dict.lookupOrDefault<word>("phi", "phi")),
     psiName_(dict.lookupOrDefault<word>("psi", "psi")),
-    gamma_(dict.lookup<scalar>("gamma", dimless)),
+    CpName_(IOobject::groupName("Cp", IOobject::group(psiName_))),
+    CvName_(IOobject::groupName("Cv", IOobject::group(psiName_))),
     T0_("T0", dimensions::temperature, dict, p.size())
 {
     if (dict.found("value"))
@@ -71,23 +72,25 @@ Foam::totalTemperatureFvPatchScalarField::totalTemperatureFvPatchScalarField
     UName_(ptf.UName_),
     phiName_(ptf.phiName_),
     psiName_(ptf.psiName_),
-    gamma_(ptf.gamma_),
+    CpName_(ptf.CpName_),
+    CvName_(ptf.CvName_),
     T0_(mapper(ptf.T0_))
 {}
 
 
 Foam::totalTemperatureFvPatchScalarField::totalTemperatureFvPatchScalarField
 (
-    const totalTemperatureFvPatchScalarField& tppsf,
+    const totalTemperatureFvPatchScalarField& ptf,
     const DimensionedField<scalar, fvMesh>& iF
 )
 :
-    fixedValueFvPatchScalarField(tppsf, iF),
-    UName_(tppsf.UName_),
-    phiName_(tppsf.phiName_),
-    psiName_(tppsf.psiName_),
-    gamma_(tppsf.gamma_),
-    T0_(tppsf.T0_)
+    fixedValueFvPatchScalarField(ptf, iF),
+    UName_(ptf.UName_),
+    phiName_(ptf.phiName_),
+    psiName_(ptf.psiName_),
+    CpName_(ptf.CpName_),
+    CvName_(ptf.CvName_),
+    T0_(ptf.T0_)
 {}
 
 
@@ -138,7 +141,14 @@ void Foam::totalTemperatureFvPatchScalarField::updateCoeffs()
     const fvPatchField<scalar>& psip =
         patch().lookupPatchField<volScalarField, scalar>(psiName_);
 
-    scalar gM1ByG = (gamma_ - 1.0)/gamma_;
+    const fvPatchField<scalar>& Cpp =
+        patch().lookupPatchField<volScalarField, scalar>(CpName_);
+
+    const fvPatchField<scalar>& Cvp =
+        patch().lookupPatchField<volScalarField, scalar>(CvName_);
+
+    const scalarField gamma(Cpp/Cvp);
+    const scalarField gM1ByG = (gamma - 1)/gamma;
 
     operator==
     (
@@ -155,7 +165,6 @@ void Foam::totalTemperatureFvPatchScalarField::write(Ostream& os) const
     writeEntryIfDifferent<word>(os, "U", "U", UName_);
     writeEntryIfDifferent<word>(os, "phi", "phi", phiName_);
     writeEntryIfDifferent<word>(os, "psi", "psi", psiName_);
-    writeEntry(os, "gamma", gamma_);
     writeEntry(os, "T0", T0_);
     writeEntry(os, "value", *this);
 }

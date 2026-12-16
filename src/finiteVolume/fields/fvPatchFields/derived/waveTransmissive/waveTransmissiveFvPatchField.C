@@ -43,35 +43,38 @@ Foam::waveTransmissiveFvPatchField<Type>::waveTransmissiveFvPatchField
 :
     advectiveFvPatchField<Type>(p, iF, dict),
     psiName_(dict.lookupOrDefault<word>("psi", "psi")),
-    gamma_(dict.lookup<scalar>("gamma", dimless))
+    CpName_(IOobject::groupName("Cp", IOobject::group(psiName_))),
+    CvName_(IOobject::groupName("Cv", IOobject::group(psiName_)))
 {}
 
 
 template<class Type>
 Foam::waveTransmissiveFvPatchField<Type>::waveTransmissiveFvPatchField
 (
-    const waveTransmissiveFvPatchField& ptf,
+    const waveTransmissiveFvPatchField& psf,
     const fvPatch& p,
     const DimensionedField<Type, fvMesh>& iF,
     const fieldMapper& mapper
 )
 :
-    advectiveFvPatchField<Type>(ptf, p, iF, mapper),
-    psiName_(ptf.psiName_),
-    gamma_(ptf.gamma_)
+    advectiveFvPatchField<Type>(psf, p, iF, mapper),
+    psiName_(psf.psiName_),
+    CpName_(psf.CpName_),
+    CvName_(psf.CvName_)
 {}
 
 
 template<class Type>
 Foam::waveTransmissiveFvPatchField<Type>::waveTransmissiveFvPatchField
 (
-    const waveTransmissiveFvPatchField& ptpsf,
+    const waveTransmissiveFvPatchField& psf,
     const DimensionedField<Type, fvMesh>& iF
 )
 :
-    advectiveFvPatchField<Type>(ptpsf, iF),
-    psiName_(ptpsf.psiName_),
-    gamma_(ptpsf.gamma_)
+    advectiveFvPatchField<Type>(psf, iF),
+    psiName_(psf.psiName_),
+    CpName_(psf.CpName_),
+    CvName_(psf.CvName_)
 {}
 
 
@@ -83,8 +86,15 @@ Foam::waveTransmissiveFvPatchField<Type>::advectionSpeed() const
 {
     // Lookup the velocity and compressibility of the patch
     const fvPatchField<scalar>& psip =
-        patch().template
-            lookupPatchField<volScalarField, scalar>(psiName_);
+        patch().template lookupPatchField<volScalarField, scalar>(psiName_);
+
+    const fvPatchField<scalar>& Cpp =
+        patch().template lookupPatchField<volScalarField, scalar>(CpName_);
+
+    const fvPatchField<scalar>& Cvp =
+        patch().template lookupPatchField<volScalarField, scalar>(CvName_);
+
+    const scalarField gamma(Cpp/Cvp);
 
     const surfaceScalarField& phi =
         db().template lookupObject<surfaceScalarField>(this->phiName_);
@@ -106,8 +116,8 @@ Foam::waveTransmissiveFvPatchField<Type>::advectionSpeed() const
 
     // Calculate the speed of the field wave w
     // by summing the component of the velocity normal to the boundary
-    // and the speed of sound (sqrt(gamma_/psi)).
-    return phip/patch().magSf() + sqrt(gamma_/psip);
+    // and the speed of sound (sqrt(gamma/psi)).
+    return phip/patch().magSf() + sqrt(gamma/psip);
 }
 
 
@@ -116,7 +126,6 @@ void Foam::waveTransmissiveFvPatchField<Type>::write(Ostream& os) const
 {
     advectiveFvPatchField<Type>::writeData(os);
     writeEntryIfDifferent<word>(os, "psi", "psi", psiName_);
-    writeEntry(os, "gamma", gamma_);
     writeEntry(os, "value", *this);
 }
 

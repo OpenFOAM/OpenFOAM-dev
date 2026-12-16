@@ -33,7 +33,6 @@ Usage
         Property     | Description                 | Required | Default value
         rho          | Density field name          | no       | rho
         psi          | Compressibility field name  | no       | psi
-        gamma        | Heat capacity ratio (cp/Cv) | yes      |
         Mb           | Blending Mach No            | no       | 0.5
         phi          | Flux field name             | no       | phi
         p0           | Reference pressure          | yes      |
@@ -44,7 +43,6 @@ Usage
     <patchName>
     {
         type            transonicEntrainmentPressure;
-        gamma           1.4;
         p0              uniform 1e5;
     }
     \endverbatim
@@ -70,7 +68,7 @@ namespace Foam
 {
 
 /*---------------------------------------------------------------------------*\
-            Class transonicEntrainmentPressureFvPatchScalarField Declaration
+        Class transonicEntrainmentPressureFvPatchScalarField Declaration
 \*---------------------------------------------------------------------------*/
 
 class transonicEntrainmentPressureFvPatchScalarField
@@ -85,11 +83,14 @@ class transonicEntrainmentPressureFvPatchScalarField
         //- Name of compressibility field, default = "psi"
         const word psiName_;
 
+        //- Name of Cp field derived from psiName_
+        const word CpName_;
+
+        //- Name of Cv field derived from psiName_
+        const word CvName_;
+
         //- Name of the flux field
         const word phiName_;
-
-        //- Heat capacity ratio
-        const scalar gamma_;
 
         //-
         const scalar Mb_;

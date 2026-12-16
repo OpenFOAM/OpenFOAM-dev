@@ -23,10 +23,11 @@ boundaryField
     INLE1
     {
         type            supersonicFreestream;
-        pInf            100000;
+        pInf            1e5;
         TInf            300;
         UInf            (600 148.16 0);
-        gamma           1.4;
+        RInf            287.04;
+        gammaInf        1.4;
         value           uniform (600 148.16 0);
     }
 

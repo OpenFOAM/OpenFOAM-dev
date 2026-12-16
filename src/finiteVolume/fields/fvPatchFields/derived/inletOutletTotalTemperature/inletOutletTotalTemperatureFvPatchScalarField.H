@@ -35,7 +35,6 @@ Usage
         U            | velocity field name     | no          | U
         phi          | flux field name         | no          | phi
         psi          | compressibility field name |  no      | psi
-        gamma        | heat capacity ration (Cp/Cv) | yes    |
         inletValue   | reverse flow (inlet) value | yes      |
         T0           | static temperature [K]  | yes         |
     \endtable
@@ -48,7 +47,6 @@ Usage
         U               U;
         phi             phi;
         psi             psi;
-        gamma           gamma;
         inletValue      uniform 0;
         T0              uniform 0;
         value           uniform 0;
@@ -84,15 +82,18 @@ class inletOutletTotalTemperatureFvPatchScalarField
     // Private Data
 
         //- Name of the velocity field
-        word UName_;
+        const word UName_;
 
         //- Name of the compressibility field used to calculate the wave speed
-        word psiName_;
+        const word psiName_;
 
-        //- Heat capacity ratio
-        scalar gamma_;
+        //- Name of Cp field derived from psiName_
+        const word CpName_;
 
-        //- Total pressure
+        //- Name of Cv field derived from psiName_
+        const word CvName_;
+
+        //- Total temperature
         scalarField T0_;
 
 

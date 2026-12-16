@@ -39,10 +39,11 @@ Usage
         T            | Temperature field name  | no          | T
         p            | Pressure field name     | no          | p
         psi          | Compressibility field name | no       | psi
-        UInf         | free-stream velocity    | yes         |
-        pInf         | free-stream pressure    | yes         |
-        TInf         | free-stream temperature | yes         |
-        gamma        | heat capacity ratio (cp/Cv) | yes     |
+        UInf         | free-stream velocity                | yes |
+        pInf         | free-stream pressure                | yes |
+        TInf         | free-stream temperature             | yes |
+        RInf         | free-stream specific gas constant   | yes |
+        gammaInf     | free-stream ratio of specific heats | yes |
     \endtable
 
     Example of the boundary condition specification:
@@ -53,7 +54,8 @@ Usage
         UInf            500;
         pInf            1e4;
         TInf            265;
-        gamma           1.4;
+        RInf            287.04;
+        gammaInf        1.4;
     }
     \endverbatim
 
@@ -88,25 +90,34 @@ class supersonicFreestreamFvPatchVectorField
     // Private Data
 
         //- Name of temperature field, default = "T"
-        word TName_;
+        const word TName_;
 
         //- Name of pressure field, default = "p"
-        word pName_;
+        const word pName_;
 
         //- Name of compressibility field field, default = "psi"
-        word psiName_;
+        const word psiName_;
+
+        //- Name of Cp field derived from psiName_
+        const word CpName_;
+
+        //- Name of Cv field derived from psiName_
+        const word CvName_;
 
         //- Velocity of the free stream
-        vector UInf_;
+        const vector UInf_;
 
         //- Pressure of the free stream
-        scalar pInf_;
+        const scalar pInf_;
 
         //- Temperature of the free stream
-        scalar TInf_;
+        const scalar TInf_;
 
-        //- Heat capacity ratio
-        scalar gamma_;
+        //- Specific gas constant of the free stream
+        const scalar RInf_;
+
+        //- Ratio of specific heats of the free stream
+        const scalar gammaInf_;
 
 
 public:
@@ -162,46 +173,6 @@ public:
 
 
     // Member Functions
-
-        // Access
-
-            //- Return the velocity at infinity
-            const vector& UInf() const
-            {
-                return UInf_;
-            }
-
-            //- Return reference to the velocity at infinity to allow adjustment
-            vector& UInf()
-            {
-                return UInf_;
-            }
-
-            //- Return the pressure at infinity
-            scalar pInf() const
-            {
-                return pInf_;
-            }
-
-            //- Return reference to the pressure at infinity to allow adjustment
-            scalar& pInf()
-            {
-                return pInf_;
-            }
-
-            //- Return the temperature at infinity
-            scalar TInf() const
-            {
-                return TInf_;
-            }
-
-            //- Return reference to the temperature at infinity
-            //  to allow adjustment
-            scalar& TInf()
-            {
-                return TInf_;
-            }
-
 
         // Evaluation functions
 

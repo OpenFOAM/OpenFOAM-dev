@@ -68,19 +68,19 @@ void Foam::dynamicPressureFvPatchScalarField::updateCoeffs
             const fvPatchField<scalar>& psip =
                 patch().lookupPatchField<volScalarField, scalar>(psiName_);
 
-            if (gamma_ > 1)
-            {
-                const scalar gM1ByG = (gamma_ - 1)/gamma_;
+            const fvPatchField<scalar>& Cpp =
+                patch().lookupPatchField<volScalarField, scalar>(CpName_);
 
-                operator==
-                (
-                    p0p/pow(scalar(1) - psip*gM1ByG*K0mKp, 1/gM1ByG)
-                );
-            }
-            else
-            {
-                operator==(p0p/(scalar(1) - psip*K0mKp));
-            }
+            const fvPatchField<scalar>& Cvp =
+                patch().lookupPatchField<volScalarField, scalar>(CvName_);
+
+            const scalarField gamma(Cpp/Cvp);
+            const scalarField gM1ByG = (gamma - 1)/gamma;
+
+            operator==
+            (
+                p0p/pow(scalar(1) - psip*gM1ByG*K0mKp, 1/gM1ByG)
+            );
         }
     }
     else if (internalField().dimensions() == dimensions::kinematicPressure)
@@ -120,7 +120,8 @@ Foam::dynamicPressureFvPatchScalarField::dynamicPressureFvPatchScalarField
     fixedValueFvPatchScalarField(p, iF, dict, false),
     rhoName_(dict.lookupOrDefault<word>("rho", "rho")),
     psiName_(dict.lookupOrDefault<word>("psi", "none")),
-    gamma_(dict.lookupOrDefault<scalar>("gamma", dimless, 1)),
+    CpName_(IOobject::groupName("Cp", IOobject::group(psiName_))),
+    CvName_(IOobject::groupName("Cv", IOobject::group(psiName_))),
     p0_("p0", iF.dimensions(), dict, p.size())
 {
     if (dict.found("value"))
@@ -148,22 +149,24 @@ Foam::dynamicPressureFvPatchScalarField::dynamicPressureFvPatchScalarField
     fixedValueFvPatchScalarField(psf, p, iF, mapper),
     rhoName_(psf.rhoName_),
     psiName_(psf.psiName_),
-    gamma_(psf.gamma_),
+    CpName_(psf.CpName_),
+    CvName_(psf.CvName_),
     p0_(mapper(psf.p0_))
 {}
 
 
 Foam::dynamicPressureFvPatchScalarField::dynamicPressureFvPatchScalarField
 (
-    const dynamicPressureFvPatchScalarField& tppsf,
+    const dynamicPressureFvPatchScalarField& psf,
     const DimensionedField<scalar, fvMesh>& iF
 )
 :
-    fixedValueFvPatchScalarField(tppsf, iF),
-    rhoName_(tppsf.rhoName_),
-    psiName_(tppsf.psiName_),
-    gamma_(tppsf.gamma_),
-    p0_(tppsf.p0_)
+    fixedValueFvPatchScalarField(psf, iF),
+    rhoName_(psf.rhoName_),
+    psiName_(psf.psiName_),
+    CpName_(psf.CpName_),
+    CvName_(psf.CvName_),
+    p0_(psf.p0_)
 {}
 
 
@@ -203,7 +206,6 @@ void Foam::dynamicPressureFvPatchScalarField::write(Ostream& os) const
     fvPatchScalarField::write(os);
     writeEntry(os, "rho", rhoName_);
     writeEntry(os, "psi", psiName_);
-    writeEntry(os, "gamma", gamma_);
     writeEntry(os, "p0", p0_);
     writeEntry(os, "value", *this);
 }

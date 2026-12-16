@@ -67,8 +67,11 @@ protected:
         //- Name of the compressibility field used to calculate the wave speed
         const word psiName_;
 
-        //- Heat capacity ratio
-        const scalar gamma_;
+        //- Name of Cp field derived from psiName_
+        const word CpName_;
+
+        //- Name of Cv field derived from psiName_
+        const word CvName_;
 
         //- Reference pressure
         scalarField p0_;

@@ -54,16 +54,22 @@ class smoluchowskiJumpTFvPatchScalarField
     // Private Data
 
         //- Velocity field name, default = "U"
-        word UName_;
+        const word UName_;
 
         //- Density field name, default = "rho"
-        word rhoName_;
+        const word rhoName_;
 
         //- Compressibility field name, default = "psi"
-        word psiName_;
+        const word psiName_;
+
+        //- Name of Cp field derived from psiName_
+        const word CpName_;
+
+        //- Name of Cv field derived from psiName_
+        const word CvName_;
 
         //- Dynamic viscosity field name, default = "mu"
-        word muName_;
+        const word muName_;
 
         //- Accommodation coefficient
         scalar accommodationCoeff_;
@@ -71,8 +77,6 @@ class smoluchowskiJumpTFvPatchScalarField
         //- Wall surface temperature
         scalarField Twall_;
 
-        //- Heat capacity ratio (default 1.4)
-        scalar gamma_;
 
 public:
 

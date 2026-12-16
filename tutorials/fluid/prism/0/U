@@ -35,20 +35,22 @@ boundaryField
     bottomWall
     {
         type            supersonicFreestream;
-        pInf            100000;
+        pInf            1e5;
         TInf            300;
         UInf            (650 0 0);
-        gamma           1.28418;
+        RInf            287.04;
+        gammaInf        1.4;
         value           uniform (650 0 0);
     }
 
     topWall
     {
         type            supersonicFreestream;
-        pInf            100000;
+        pInf            1e5;
         TInf            300;
         UInf            (650 0 0);
-        gamma           1.28418;
+        RInf            287.04;
+        gammaInf        1.4;
         value           uniform (650 0 0);
     }
 

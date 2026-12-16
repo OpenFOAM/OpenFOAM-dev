@@ -42,10 +42,13 @@ supersonicFreestreamFvPatchVectorField
     TName_(dict.lookupOrDefault<word>("T", "T")),
     pName_(dict.lookupOrDefault<word>("p", "p")),
     psiName_(dict.lookupOrDefault<word>("psi", "psi")),
+    CpName_(IOobject::groupName("Cp", IOobject::group(psiName_))),
+    CvName_(IOobject::groupName("Cv", IOobject::group(psiName_))),
     UInf_(dict.lookup<vector>("UInf", dimensions::velocity)),
     pInf_(dict.lookup<scalar>("pInf", dimensions::pressure)),
     TInf_(dict.lookup<scalar>("TInf", dimensions::temperature)),
-    gamma_(dict.lookup<scalar>("gamma"))
+    RInf_(dict.lookup<scalar>("RInf", dimensions::gasConstant)),
+    gammaInf_(dict.lookup<scalar>("gammaInf", dimless))
 {
     if (dict.found("value"))
     {
@@ -80,38 +83,44 @@ supersonicFreestreamFvPatchVectorField
 Foam::supersonicFreestreamFvPatchVectorField::
 supersonicFreestreamFvPatchVectorField
 (
-    const supersonicFreestreamFvPatchVectorField& ptf,
+    const supersonicFreestreamFvPatchVectorField& psf,
     const fvPatch& p,
     const DimensionedField<vector, fvMesh>& iF,
     const fieldMapper& mapper
 )
 :
-    mixedFvPatchVectorField(ptf, p, iF, mapper),
-    TName_(ptf.TName_),
-    pName_(ptf.pName_),
-    psiName_(ptf.psiName_),
-    UInf_(ptf.UInf_),
-    pInf_(ptf.pInf_),
-    TInf_(ptf.TInf_),
-    gamma_(ptf.gamma_)
+    mixedFvPatchVectorField(psf, p, iF, mapper),
+    TName_(psf.TName_),
+    pName_(psf.pName_),
+    psiName_(psf.psiName_),
+    CpName_(psf.CpName_),
+    CvName_(psf.CvName_),
+    UInf_(psf.UInf_),
+    pInf_(psf.pInf_),
+    TInf_(psf.TInf_),
+    RInf_(psf.RInf_),
+    gammaInf_(psf.gammaInf_)
 {}
 
 
 Foam::supersonicFreestreamFvPatchVectorField::
 supersonicFreestreamFvPatchVectorField
 (
-    const supersonicFreestreamFvPatchVectorField& sfspvf,
+    const supersonicFreestreamFvPatchVectorField& psf,
     const DimensionedField<vector, fvMesh>& iF
 )
 :
-    mixedFvPatchVectorField(sfspvf, iF),
-    TName_(sfspvf.TName_),
-    pName_(sfspvf.pName_),
-    psiName_(sfspvf.psiName_),
-    UInf_(sfspvf.UInf_),
-    pInf_(sfspvf.pInf_),
-    TInf_(sfspvf.TInf_),
-    gamma_(sfspvf.gamma_)
+    mixedFvPatchVectorField(psf, iF),
+    TName_(psf.TName_),
+    pName_(psf.pName_),
+    psiName_(psf.psiName_),
+    CpName_(psf.CpName_),
+    CvName_(psf.CvName_),
+    UInf_(psf.UInf_),
+    pInf_(psf.pInf_),
+    TInf_(psf.TInf_),
+    RInf_(psf.RInf_),
+    gammaInf_(psf.gammaInf_)
 {}
 
 
@@ -124,20 +133,21 @@ void Foam::supersonicFreestreamFvPatchVectorField::updateCoeffs()
         return;
     }
 
-    const fvPatchField<scalar>& pT =
-        patch().lookupPatchField<volScalarField, scalar>(TName_);
-
     const fvPatchField<scalar>& pp =
         patch().lookupPatchField<volScalarField, scalar>(pName_);
 
     const fvPatchField<scalar>& ppsi =
         patch().lookupPatchField<volScalarField, scalar>(psiName_);
 
-    // Need R of the free-stream flow.  Assume R is independent of location
-    // along patch so use face 0
-    scalar R = 1.0/(ppsi[0]*pT[0]);
+    const fvPatchField<scalar>& Cpp =
+        patch().lookupPatchField<volScalarField, scalar>(CpName_);
 
-    scalar MachInf = mag(UInf_)/sqrt(gamma_*R*TInf_);
+    const fvPatchField<scalar>& Cvp =
+        patch().lookupPatchField<volScalarField, scalar>(CvName_);
+
+    const scalarField gamma(Cpp/Cvp);
+
+    const scalar MachInf = mag(UInf_)/sqrt(gammaInf_*RInf_*TInf_);
 
     if (MachInf < 1.0)
     {
@@ -148,12 +158,17 @@ void Foam::supersonicFreestreamFvPatchVectorField::updateCoeffs()
             << exit(FatalError);
     }
 
+    // Calculate the Prandtl-Meyer function of the free-stream
+    const scalar nuMachInf =
+        sqrt((gammaInf_ + 1)/(gammaInf_ - 1))
+       *atan(sqrt((gammaInf_ - 1)/(gammaInf_ + 1)*(sqr(MachInf) - 1)))
+      - atan(sqr(MachInf) - 1);
+
     vectorField& Up = refValue();
     valueFraction() = 1;
 
     // get the near patch internal cell values
     const vectorField U(patchInternalField());
-
 
     // Find the component of U normal to the free-stream flow and in the
     // plane of the free-stream flow and the patch normal
@@ -175,13 +190,6 @@ void Foam::supersonicFreestreamFvPatchVectorField::updateCoeffs()
     // The tangential component is
     const vectorField Ut(U - Un);
 
-    // Calculate the Prandtl-Meyer function of the free-stream
-    scalar nuMachInf =
-        sqrt((gamma_ + 1)/(gamma_ - 1))
-       *atan(sqrt((gamma_ - 1)/(gamma_ + 1)*(sqr(MachInf) - 1)))
-      - atan(sqr(MachInf) - 1);
-
-
     // Set the patch boundary condition based on the Mach number and direction
     // of the flow dictated by the boundary/free-stream pressure difference
 
@@ -194,12 +202,12 @@ void Foam::supersonicFreestreamFvPatchVectorField::updateCoeffs()
 
             scalar fpp =
                 sqrt(sqr(MachInf) - 1)
-               /(gamma_*sqr(MachInf))*mag(Ut[facei])*log(pp[facei]/pInf_);
+               /(gamma[facei]*sqr(MachInf))*mag(Ut[facei])*log(pp[facei]/pInf_);
 
             Up[facei] = Ut[facei] + fpp*nHatInf[facei];
 
             // Calculate the Mach number of the boundary velocity
-            scalar Mach = mag(Up[facei])/sqrt(gamma_/ppsi[facei]);
+            scalar Mach = mag(Up[facei])/sqrt(gamma[facei]/ppsi[facei]);
 
             if (Mach <= 1) // If subsonic
             {
@@ -217,9 +225,10 @@ void Foam::supersonicFreestreamFvPatchVectorField::updateCoeffs()
             scalar Mach =
                 sqrt
                 (
-                    (2/(gamma_ - 1))*(1 + ((gamma_ - 1)/2)*sqr(MachInf))
-                   *pow(pp[facei]/pInf_, (1 - gamma_)/gamma_)
-                  - 2/(gamma_ - 1)
+                    (2/(gamma[facei] - 1))
+                   *(1 + ((gamma[facei] - 1)/2)*sqr(MachInf))
+                   *pow(pp[facei]/pInf_, (1 - gamma[facei])/gamma[facei])
+                  - 2/(gamma[facei] - 1)
                 );
 
             if (Mach > 1) // If supersonic
@@ -228,8 +237,9 @@ void Foam::supersonicFreestreamFvPatchVectorField::updateCoeffs()
                 // Prandtl-Meyer expansion process
 
                 scalar nuMachf =
-                    sqrt((gamma_ + 1)/(gamma_ - 1))
-                   *atan(sqrt((gamma_ - 1)/(gamma_ + 1)*(sqr(Mach) - 1)))
+                    sqrt((gamma[facei] + 1)/(gamma[facei] - 1))
+                   *atan(sqrt((gamma[facei] - 1)/(gamma[facei] + 1)
+                   *(sqr(Mach) - 1)))
                   - atan(sqr(Mach) - 1);
 
                 scalar fpp = (nuMachInf - nuMachf)*mag(Ut[facei]);
@@ -262,7 +272,6 @@ void Foam::supersonicFreestreamFvPatchVectorField::write(Ostream& os) const
     writeEntry(os, "UInf", UInf_);
     writeEntry(os, "pInf", pInf_);
     writeEntry(os, "TInf", TInf_);
-    writeEntry(os, "gamma", gamma_);
     writeEntry(os, "value", *this);
 }
 

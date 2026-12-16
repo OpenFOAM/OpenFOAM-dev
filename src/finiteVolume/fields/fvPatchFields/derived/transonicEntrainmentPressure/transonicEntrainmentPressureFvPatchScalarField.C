@@ -40,8 +40,9 @@ transonicEntrainmentPressureFvPatchScalarField
     mixedFvPatchScalarField(p, iF, dict, false),
     rhoName_(dict.lookupOrDefault<word>("rho", "rho")),
     psiName_(dict.lookupOrDefault<word>("psi", "psi")),
+    CpName_(IOobject::groupName("Cp", IOobject::group(psiName_))),
+    CvName_(IOobject::groupName("Cv", IOobject::group(psiName_))),
     phiName_(dict.lookupOrDefault<word>("phi", "phi")),
-    gamma_(dict.lookup<scalar>("gamma", dimless)),
     Mb_(dict.lookupOrDefault<scalar>("Mb", dimless, 0.5)),
     p0_("p0", dimensions::pressure, dict, p.size())
 {
@@ -75,8 +76,9 @@ transonicEntrainmentPressureFvPatchScalarField
     mixedFvPatchScalarField(psf, p, iF, mapper),
     rhoName_(psf.rhoName_),
     psiName_(psf.psiName_),
+    CpName_(psf.CpName_),
+    CvName_(psf.CvName_),
     phiName_(psf.phiName_),
-    gamma_(psf.gamma_),
     Mb_(psf.Mb_),
     p0_(mapper(psf.p0_))
 {}
@@ -92,8 +94,9 @@ transonicEntrainmentPressureFvPatchScalarField
     mixedFvPatchScalarField(psf, iF),
     rhoName_(psf.rhoName_),
     psiName_(psf.psiName_),
+    CpName_(psf.CpName_),
+    CvName_(psf.CvName_),
     phiName_(psf.phiName_),
-    gamma_(psf.gamma_),
     Mb_(psf.Mb_),
     p0_(psf.p0_)
 {}
@@ -146,6 +149,12 @@ void Foam::transonicEntrainmentPressureFvPatchScalarField::updateCoeffs()
     const fvPatchField<scalar>& psip =
         patch().lookupPatchField<volScalarField, scalar>(psiName_);
 
+    const fvPatchField<scalar>& Cpp =
+        patch().lookupPatchField<volScalarField, scalar>(CpName_);
+
+    const fvPatchField<scalar>& Cvp =
+        patch().lookupPatchField<volScalarField, scalar>(CvName_);
+
     scalarField Unp(phip/patch().magSf());
 
     if (phi.dimensions() == dimensions::massFlux)
@@ -156,11 +165,13 @@ void Foam::transonicEntrainmentPressureFvPatchScalarField::updateCoeffs()
         Unp /= rhop;
     }
 
+    const scalarField gamma(Cpp/Cvp);
+
     // Calculate the speed of sound and Mach number at the outlet patch
-    const scalarField c(sqrt(gamma_/psip));
+    const scalarField c(sqrt(gamma/psip));
     const scalarField Ma(max(Unp/c, scalar(0)));
 
-    const scalar gM1ByG = (gamma_ - 1)/gamma_;
+    const scalarField gM1ByG = (gamma - 1)/gamma;
 
     refValue() =
         p0_
@@ -186,7 +197,6 @@ void Foam::transonicEntrainmentPressureFvPatchScalarField::write
     writeEntryIfDifferent<word>(os, "psi", "psi", psiName_);
     writeEntryIfDifferent<word>(os, "phi", "phi", phiName_);
     writeEntry(os, "Mb", Mb_);
-    writeEntry(os, "gamma", gamma_);
     writeEntry(os, "p0", p0_);
     writeEntry(os, "value", *this);
 }

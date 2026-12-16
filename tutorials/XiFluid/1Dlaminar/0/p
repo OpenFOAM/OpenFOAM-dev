@@ -22,14 +22,14 @@ boundaryField
     inlet
     {
         type            waveTransmissive;
-        gamma           1.4;
+        psi             psi.u;
         value           $internalField;
     }
 
     outlet
     {
         type            waveTransmissive;
-        gamma           1.4;
+        psi             psi.b;
         fieldInf        1e5;
         lInf            0.05;
         value           $internalField;

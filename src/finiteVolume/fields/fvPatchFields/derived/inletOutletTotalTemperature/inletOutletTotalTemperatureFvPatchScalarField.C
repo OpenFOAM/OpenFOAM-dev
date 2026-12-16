@@ -42,7 +42,8 @@ inletOutletTotalTemperatureFvPatchScalarField
     inletOutletFvPatchScalarField(p, iF),
     UName_(dict.lookupOrDefault<word>("U", "U")),
     psiName_(dict.lookupOrDefault<word>("psi", "psi")),
-    gamma_(dict.lookup<scalar>("gamma", dimless)),
+    CpName_(IOobject::groupName("Cp", IOobject::group(psiName_))),
+    CvName_(IOobject::groupName("Cv", IOobject::group(psiName_))),
     T0_("T0", dimensions::temperature, dict, p.size())
 {
     this->phiName_ = dict.lookupOrDefault<word>("phi", "phi");
@@ -68,32 +69,34 @@ inletOutletTotalTemperatureFvPatchScalarField
 Foam::inletOutletTotalTemperatureFvPatchScalarField::
 inletOutletTotalTemperatureFvPatchScalarField
 (
-    const inletOutletTotalTemperatureFvPatchScalarField& ptf,
+    const inletOutletTotalTemperatureFvPatchScalarField& psf,
     const fvPatch& p,
     const DimensionedField<scalar, fvMesh>& iF,
     const fieldMapper& mapper
 )
 :
-    inletOutletFvPatchScalarField(ptf, p, iF, mapper),
-    UName_(ptf.UName_),
-    psiName_(ptf.psiName_),
-    gamma_(ptf.gamma_),
-    T0_(mapper(ptf.T0_))
+    inletOutletFvPatchScalarField(psf, p, iF, mapper),
+    UName_(psf.UName_),
+    psiName_(psf.psiName_),
+    CpName_(psf.CpName_),
+    CvName_(psf.CvName_),
+    T0_(mapper(psf.T0_))
 {}
 
 
 Foam::inletOutletTotalTemperatureFvPatchScalarField::
 inletOutletTotalTemperatureFvPatchScalarField
 (
-    const inletOutletTotalTemperatureFvPatchScalarField& tppsf,
+    const inletOutletTotalTemperatureFvPatchScalarField& psf,
     const DimensionedField<scalar, fvMesh>& iF
 )
 :
-    inletOutletFvPatchScalarField(tppsf, iF),
-    UName_(tppsf.UName_),
-    psiName_(tppsf.psiName_),
-    gamma_(tppsf.gamma_),
-    T0_(tppsf.T0_)
+    inletOutletFvPatchScalarField(psf, iF),
+    UName_(psf.UName_),
+    psiName_(psf.psiName_),
+    CpName_(psf.CpName_),
+    CvName_(psf.CvName_),
+    T0_(psf.T0_)
 {}
 
 
@@ -101,30 +104,30 @@ inletOutletTotalTemperatureFvPatchScalarField
 
 void Foam::inletOutletTotalTemperatureFvPatchScalarField::map
 (
-    const fvPatchScalarField& ptf,
+    const fvPatchScalarField& psf,
     const fieldMapper& mapper
 )
 {
-    inletOutletFvPatchScalarField::map(ptf, mapper);
+    inletOutletFvPatchScalarField::map(psf, mapper);
 
-    const inletOutletTotalTemperatureFvPatchScalarField& tiptf =
-        refCast<const inletOutletTotalTemperatureFvPatchScalarField>(ptf);
+    const inletOutletTotalTemperatureFvPatchScalarField& tipsf =
+        refCast<const inletOutletTotalTemperatureFvPatchScalarField>(psf);
 
-    mapper(T0_, tiptf.T0_);
+    mapper(T0_, tipsf.T0_);
 }
 
 
 void Foam::inletOutletTotalTemperatureFvPatchScalarField::reset
 (
-    const fvPatchScalarField& ptf
+    const fvPatchScalarField& psf
 )
 {
-    inletOutletFvPatchScalarField::reset(ptf);
+    inletOutletFvPatchScalarField::reset(psf);
 
-    const inletOutletTotalTemperatureFvPatchScalarField& tiptf =
-        refCast<const inletOutletTotalTemperatureFvPatchScalarField>(ptf);
+    const inletOutletTotalTemperatureFvPatchScalarField& tipsf =
+        refCast<const inletOutletTotalTemperatureFvPatchScalarField>(psf);
 
-    T0_.reset(tiptf.T0_);
+    T0_.reset(tipsf.T0_);
 }
 
 
@@ -144,7 +147,14 @@ void Foam::inletOutletTotalTemperatureFvPatchScalarField::updateCoeffs()
     const fvPatchField<scalar>& psip =
         patch().lookupPatchField<volScalarField, scalar>(psiName_);
 
-    scalar gM1ByG = (gamma_ - 1.0)/gamma_;
+    const fvPatchField<scalar>& Cpp =
+        patch().lookupPatchField<volScalarField, scalar>(CpName_);
+
+    const fvPatchField<scalar>& Cvp =
+        patch().lookupPatchField<volScalarField, scalar>(CvName_);
+
+    const scalarField gamma(Cpp/Cvp);
+    const scalarField gM1ByG = (gamma - 1)/gamma;
 
     this->refValue() =
         T0_/(1.0 + 0.5*psip*gM1ByG*neg(phip)*magSqr(Up));
@@ -161,7 +171,6 @@ const
     writeEntryIfDifferent<word>(os, "U", "U", UName_);
     writeEntryIfDifferent<word>(os, "phi", "phi", this->phiName_);
     writeEntryIfDifferent<word>(os, "psi", "psi", psiName_);
-    writeEntry(os, "gamma", gamma_);
     writeEntry(os, "T0", T0_);
     writeEntry(os, "value", *this);
 }

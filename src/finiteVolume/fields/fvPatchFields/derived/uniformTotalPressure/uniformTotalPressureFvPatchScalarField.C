@@ -74,20 +74,20 @@ uniformTotalPressureFvPatchScalarField
 Foam::uniformTotalPressureFvPatchScalarField::
 uniformTotalPressureFvPatchScalarField
 (
-    const uniformTotalPressureFvPatchScalarField& ptf,
+    const uniformTotalPressureFvPatchScalarField& psf,
     const fvPatch& p,
     const DimensionedField<scalar, fvMesh>& iF,
     const fieldMapper& mapper
 )
 :
-    fixedValueFvPatchScalarField(ptf, p, iF, mapper, false), // Don't map
-    UName_(ptf.UName_),
-    phiName_(ptf.phiName_),
-    rhoName_(ptf.rhoName_),
-    psiName_(ptf.psiName_),
-    CpName_(ptf.CpName_),
-    CvName_(ptf.CvName_),
-    p0_(ptf.p0_, false)
+    fixedValueFvPatchScalarField(psf, p, iF, mapper, false), // Don't map
+    UName_(psf.UName_),
+    phiName_(psf.phiName_),
+    rhoName_(psf.rhoName_),
+    psiName_(psf.psiName_),
+    CpName_(psf.CpName_),
+    CvName_(psf.CvName_),
+    p0_(psf.p0_, false)
 {
     // Set the patch pressure to the current total pressure
     // This is not ideal but avoids problems with the creation of patch faces
@@ -98,18 +98,18 @@ uniformTotalPressureFvPatchScalarField
 Foam::uniformTotalPressureFvPatchScalarField::
 uniformTotalPressureFvPatchScalarField
 (
-    const uniformTotalPressureFvPatchScalarField& ptf,
+    const uniformTotalPressureFvPatchScalarField& psf,
     const DimensionedField<scalar, fvMesh>& iF
 )
 :
-    fixedValueFvPatchScalarField(ptf, iF),
-    UName_(ptf.UName_),
-    phiName_(ptf.phiName_),
-    rhoName_(ptf.rhoName_),
-    psiName_(ptf.psiName_),
-    CpName_(ptf.CpName_),
-    CvName_(ptf.CvName_),
-    p0_(ptf.p0_, false)
+    fixedValueFvPatchScalarField(psf, iF),
+    UName_(psf.UName_),
+    phiName_(psf.phiName_),
+    rhoName_(psf.rhoName_),
+    psiName_(psf.psiName_),
+    CpName_(psf.CpName_),
+    CvName_(psf.CvName_),
+    p0_(psf.p0_, false)
 {}
 
 

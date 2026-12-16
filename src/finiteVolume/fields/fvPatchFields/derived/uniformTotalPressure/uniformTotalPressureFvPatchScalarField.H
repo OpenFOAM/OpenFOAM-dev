@@ -82,23 +82,23 @@ class uniformTotalPressureFvPatchScalarField
     // Private Data
 
         //- Name of the velocity field
-        word UName_;
+        const word UName_;
 
         //- Name of the flux transporting the field
-        word phiName_;
+        const word phiName_;
 
         //- Name of the density field used to normalise the mass flux
         //  if necessary
-        word rhoName_;
+        const word rhoName_;
 
         //- Name of the compressibility field used to calculate the wave speed
-        word psiName_;
+        const word psiName_;
 
         //- Name of Cp field derived from psiName_
-        word CpName_;
+        const word CpName_;
 
         //- Name of Cv field derived from psiName_
-        word CvName_;
+        const word CvName_;
 
         //- Table of time vs total pressure, including the bounding treatment
         autoPtr<Function1<scalar>> p0_;
