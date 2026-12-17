@@ -32,11 +32,11 @@ Description
 Usage
     \table
         Property     | Description             | Required    | Default value
-        U            | velocity field name     | no          | U
-        phi          | flux field name         | no          | phi
-        psi          | compressibility field name |  no      | psi
-        inletValue   | reverse flow (inlet) value | yes      |
-        T0           | static temperature [K]  | yes         |
+        U            | Velocity field name     | no          | U
+        phi          | Flux field name         | no          | phi
+        psi          | Compressibility field name |  no      | psi
+        inletValue   | Reverse flow (inlet) value | yes      |
+        T0           | Total temperature FunctionalDimensionedField | yes |
     \endtable
 
     Example of the boundary condition specification:
@@ -44,12 +44,7 @@ Usage
     <patchName>
     {
         type            inletOutletTotalTemperature;
-        U               U;
-        phi             phi;
-        psi             psi;
-        inletValue      uniform 0;
-        T0              uniform 0;
-        value           uniform 0;
+        T0              uniform 300;
     }
     \endverbatim
 
@@ -65,6 +60,7 @@ SourceFiles
 #define inletOutletTotalTemperatureFvPatchScalarField_H
 
 #include "inletOutletFvPatchFields.H"
+#include "FunctionalDimensionedField.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -93,8 +89,8 @@ class inletOutletTotalTemperatureFvPatchScalarField
         //- Name of Cv field derived from psiName_
         const word CvName_;
 
-        //- Total temperature
-        scalarField T0_;
+        //- External temperature
+        FunctionalDimensionedField<scalar, fvPatch> T0_;
 
 
 public:
@@ -150,21 +146,6 @@ public:
 
 
     // Member Functions
-
-        // Access
-
-            //- Return the total pressure
-            const scalarField& T0() const
-            {
-                return T0_;
-            }
-
-            //- Return reference to the total pressure to allow adjustment
-            scalarField& T0()
-            {
-                return T0_;
-            }
-
 
         // Mapping functions
 

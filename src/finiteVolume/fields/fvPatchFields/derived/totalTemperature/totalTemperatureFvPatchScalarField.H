@@ -33,7 +33,7 @@ Usage
         U            | Velocity field name     | no          | U
         phi          | Flux field name         | no          | phi
         psi          | Compressibility field name | no       | psi
-        T0           | Reference temperature DimensionedFieldFunction | yes |
+        T0           | Total temperature FunctionalDimensionedField | yes |
     \endtable
 
     Example of the boundary condition specification:
@@ -89,7 +89,7 @@ class totalTemperatureFvPatchScalarField
         //- Name of Cv field derived from psiName_
         const word CvName_;
 
-        //- Reference temperature
+        //- External temperature
         FunctionalDimensionedField<scalar, fvPatch> T0_;
 
 

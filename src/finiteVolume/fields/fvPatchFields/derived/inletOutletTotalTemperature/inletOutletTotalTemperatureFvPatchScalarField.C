@@ -44,7 +44,7 @@ inletOutletTotalTemperatureFvPatchScalarField
     psiName_(dict.lookupOrDefault<word>("psi", "psi")),
     CpName_(IOobject::groupName("Cp", IOobject::group(psiName_))),
     CvName_(IOobject::groupName("Cv", IOobject::group(psiName_))),
-    T0_("T0", dimensions::temperature, dict, p.size())
+    T0_(iF.name(), "T0", p, dimensions::temperature, dict)
 {
     this->phiName_ = dict.lookupOrDefault<word>("phi", "phi");
 
@@ -80,7 +80,7 @@ inletOutletTotalTemperatureFvPatchScalarField
     psiName_(psf.psiName_),
     CpName_(psf.CpName_),
     CvName_(psf.CvName_),
-    T0_(mapper(psf.T0_))
+    T0_(psf.T0_, p, mapper)
 {}
 
 
@@ -113,7 +113,7 @@ void Foam::inletOutletTotalTemperatureFvPatchScalarField::map
     const inletOutletTotalTemperatureFvPatchScalarField& tipsf =
         refCast<const inletOutletTotalTemperatureFvPatchScalarField>(psf);
 
-    mapper(T0_, tipsf.T0_);
+    T0_.map(tipsf.T0_, mapper);
 }
 
 
@@ -123,11 +123,7 @@ void Foam::inletOutletTotalTemperatureFvPatchScalarField::reset
 )
 {
     inletOutletFvPatchScalarField::reset(psf);
-
-    const inletOutletTotalTemperatureFvPatchScalarField& tipsf =
-        refCast<const inletOutletTotalTemperatureFvPatchScalarField>(psf);
-
-    T0_.reset(tipsf.T0_);
+    T0_.reset();
 }
 
 
@@ -137,6 +133,8 @@ void Foam::inletOutletTotalTemperatureFvPatchScalarField::updateCoeffs()
     {
         return;
     }
+
+    T0_.update();
 
     const fvPatchVectorField& Up =
         patch().lookupPatchField<volVectorField, vector>(UName_);
@@ -157,7 +155,7 @@ void Foam::inletOutletTotalTemperatureFvPatchScalarField::updateCoeffs()
     const scalarField gM1ByG = (gamma - 1)/gamma;
 
     this->refValue() =
-        T0_/(1.0 + 0.5*psip*gM1ByG*neg(phip)*magSqr(Up));
+        T0_.primitiveField()/(1.0 + 0.5*psip*gM1ByG*neg(phip)*magSqr(Up));
     this->valueFraction() = neg(phip);
 
     inletOutletFvPatchScalarField::updateCoeffs();
@@ -171,7 +169,7 @@ const
     writeEntryIfDifferent<word>(os, "U", "U", UName_);
     writeEntryIfDifferent<word>(os, "phi", "phi", this->phiName_);
     writeEntryIfDifferent<word>(os, "psi", "psi", psiName_);
-    writeEntry(os, "T0", T0_);
+    writeEntry(os, T0_);
     writeEntry(os, "value", *this);
 }
 
