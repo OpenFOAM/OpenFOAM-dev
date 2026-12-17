@@ -85,6 +85,8 @@ void Foam::rotatingTotalPressureFvPatchScalarField::updateCoeffs()
         return;
     }
 
+    p0_.update();
+
     const scalar omega = omega_.value(time().value());
 
     const fvsPatchField<scalar>& phip =

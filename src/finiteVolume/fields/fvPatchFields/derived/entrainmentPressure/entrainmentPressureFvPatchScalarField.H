@@ -41,7 +41,7 @@ Description
         where
         \vartable
             p_p     | pressure at patch [m^2/s^2]
-            p_0     | reference pressure [m^2/s^2]
+            p_0     | external pressure [m^2/s^2]
             Un      | patch normal velocity [m/s]
         \endvartable
 
@@ -69,8 +69,7 @@ Usage
         phi          | Flux field name            | no       | phi
         rho          | Density field name         | no       | rho
         psi          | Compressibility field name | no       | none
-        gamma        | (Cp/Cv)                    | no       | 1
-        p0           | Reference pressure         | yes      |
+        p0           | External pressure FunctionalDimensionedField | yes |
     \endtable
 
     Example of the boundary condition specification:

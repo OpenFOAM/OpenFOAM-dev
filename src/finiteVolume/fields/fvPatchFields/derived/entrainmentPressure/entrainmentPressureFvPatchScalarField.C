@@ -73,6 +73,13 @@ entrainmentPressureFvPatchScalarField
 
 void Foam::entrainmentPressureFvPatchScalarField::updateCoeffs()
 {
+    if (updated())
+    {
+        return;
+    }
+
+    p0_.update();
+
     const surfaceScalarField& phi =
         db().lookupObject<surfaceScalarField>(phiName_);
 

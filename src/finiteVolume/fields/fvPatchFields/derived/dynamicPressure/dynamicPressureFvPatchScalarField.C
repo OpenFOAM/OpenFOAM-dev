@@ -122,7 +122,7 @@ Foam::dynamicPressureFvPatchScalarField::dynamicPressureFvPatchScalarField
     psiName_(dict.lookupOrDefault<word>("psi", "none")),
     CpName_(IOobject::groupName("Cp", IOobject::group(psiName_))),
     CvName_(IOobject::groupName("Cv", IOobject::group(psiName_))),
-    p0_("p0", iF.dimensions(), dict, p.size())
+    p0_(iF.name(), "p0", p, iF.dimensions(), dict)
 {
     if (dict.found("value"))
     {
@@ -151,7 +151,7 @@ Foam::dynamicPressureFvPatchScalarField::dynamicPressureFvPatchScalarField
     psiName_(psf.psiName_),
     CpName_(psf.CpName_),
     CvName_(psf.CvName_),
-    p0_(mapper(psf.p0_))
+    p0_(psf.p0_, p, mapper)
 {}
 
 
@@ -183,7 +183,7 @@ void Foam::dynamicPressureFvPatchScalarField::map
     const dynamicPressureFvPatchScalarField& dpsf =
         refCast<const dynamicPressureFvPatchScalarField>(psf);
 
-    mapper(p0_, dpsf.p0_);
+    p0_.map(dpsf.p0_, mapper);
 }
 
 
@@ -193,11 +193,7 @@ void Foam::dynamicPressureFvPatchScalarField::reset
 )
 {
     fixedValueFvPatchScalarField::reset(psf);
-
-    const dynamicPressureFvPatchScalarField& dpsf =
-        refCast<const dynamicPressureFvPatchScalarField>(psf);
-
-    p0_.reset(dpsf.p0_);
+    p0_.reset();
 }
 
 
@@ -206,7 +202,7 @@ void Foam::dynamicPressureFvPatchScalarField::write(Ostream& os) const
     fvPatchScalarField::write(os);
     writeEntry(os, "rho", rhoName_);
     writeEntry(os, "psi", psiName_);
-    writeEntry(os, "p0", p0_);
+    writeEntry(os, p0_);
     writeEntry(os, "value", *this);
 }
 

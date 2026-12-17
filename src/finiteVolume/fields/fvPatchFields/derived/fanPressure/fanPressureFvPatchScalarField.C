@@ -100,6 +100,8 @@ void Foam::fanPressureFvPatchScalarField::updateCoeffs()
         return;
     }
 
+    p0_.update();
+
     const fvsPatchField<scalar>& phip =
         patch().lookupPatchField<surfaceScalarField, scalar>(phiName_);
 
@@ -139,7 +141,7 @@ void Foam::fanPressureFvPatchScalarField::updateCoeffs()
 
     dynamicPressureFvPatchScalarField::updateCoeffs
     (
-        p0_ - sign*dp0,
+        p0_.primitiveField() - sign*dp0,
         -0.5*neg(phip)*magSqr(Up)
     );
 }

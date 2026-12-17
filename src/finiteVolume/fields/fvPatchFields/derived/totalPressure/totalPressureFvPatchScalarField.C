@@ -75,6 +75,13 @@ Foam::totalPressureFvPatchScalarField::totalPressureFvPatchScalarField
 
 void Foam::totalPressureFvPatchScalarField::updateCoeffs()
 {
+    if (updated())
+    {
+        return;
+    }
+
+    p0_.update();
+
     const fvsPatchField<scalar>& phip =
         patch().lookupPatchField<surfaceScalarField, scalar>(phiName_);
 

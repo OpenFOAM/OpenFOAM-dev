@@ -31,8 +31,8 @@ Description
 Usage
     \table
         Property     | Description             | Required    | Default value
-        fanCurve     | fan curve function      | yes         |
-        p0           | environmental total pressure | yes    |
+        fanCurve     | Fan curve function      | yes         |
+        p0           | External pressure FunctionalDimensionedField | yes |
     \endtable
 
     Example of the boundary condition specification:

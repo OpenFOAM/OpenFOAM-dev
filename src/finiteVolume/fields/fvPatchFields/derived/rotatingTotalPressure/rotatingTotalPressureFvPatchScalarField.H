@@ -31,15 +31,14 @@ Description
 Usage
     \table
         Property     | Description             | Required    | Default value
-        U            | velocity field name     | no          | U
-        phi          | flux field name         | no          | phi
-        rho          | density field name      | no          | none
-        psi          | compressibility field name | no       | none
-        gamma        | ratio of specific heats (Cp/Cv) | yes |
-        p0           | static pressure reference | yes       |
-        origin       | origin of rotation in Cartesian co-ordinates | yes|
-        axis         | axis of rotation        | yes         |
-        omega        | angular velocity of the frame | no |
+        U            | Velocity field name     | no          | U
+        phi          | Flux field name         | no          | phi
+        rho          | Density field name      | no          | none
+        psi          | Compressibility field name | no       | none
+        p0           | External pressure FunctionalDimensionedField | yes |
+        origin       | Origin of rotation in Cartesian co-ordinates | yes|
+        axis         | Axis of rotation        | yes         |
+        omega        | Angular velocity of the frame | no |
     \endtable
 
     Example of the boundary condition specification:
@@ -51,7 +50,6 @@ Usage
         phi             phi;
         rho             rho;
         psi             psi;
-        gamma           1.4;
         p0              uniform 1e5;
         origin          (0 0 0);
         axis            (0 0 1);

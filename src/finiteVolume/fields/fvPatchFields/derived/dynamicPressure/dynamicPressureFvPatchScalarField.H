@@ -42,6 +42,7 @@ SourceFiles
 #define dynamicPressureFvPatchScalarField_H
 
 #include "fixedValueFvPatchFields.H"
+#include "FunctionalDimensionedField.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -74,7 +75,7 @@ protected:
         const word CvName_;
 
         //- Reference pressure
-        scalarField p0_;
+        FunctionalDimensionedField<scalar, fvPatch> p0_;
 
 
     // Protected Member Functions

@@ -39,8 +39,7 @@ Description
     the external static pressure.
 
     The patch pressure is evaluated from the external conditions using one of
-    the following expressions depending on the flow conditions and
-    specification of ratio of specific heats \c gamma:
+    the following expressions depending on the flow conditions:
 
     1. incompressible subsonic:
         \f[
@@ -67,21 +66,7 @@ Description
             U_0     | external velocity [m/s]
         \endvartable
 
-    3. compressible transonic (\f$\gamma = 1\f$):
-        \f[
-            p_p = \frac{p_0}{1 + \psi (0.5 |U|^2 - 0.5 |U_0|^2)}
-        \f]
-        where
-        \vartable
-            p_p     | pressure at patch [Pa]
-            p_0     | external static pressure [Pa]
-            \psi    | compressibility [m^2/s^2]
-            \rho    | density [kg/m^3]
-            U       | velocity [m/s]
-            U_0     | external velocity [m/s]
-        \endvartable
-
-    4. compressible supersonic (\f$\gamma > 1\f$):
+    3. compressible transonic:
         \f[
             p_p = \frac{p_0}
                   {(1 - G \psi (0.5 |U|^2 - 0.5 |U_0|^2))^{\frac{1}{G}}}
@@ -99,14 +84,12 @@ Description
         \endvartable
 
     The modes of operation are set by the dimensions of the pressure field
-    to which this boundary condition is applied, the \c psi entry and the value
-    of \c gamma:
+    to which this boundary condition is applied and the \c psi entry:
     \table
-        Mode                    | dimensions | psi   | gamma
-        incompressible subsonic | p/rho      |       |
-        compressible subsonic   | p          | none  |
-        compressible transonic  | p          | psi   | 1
-        compressible supersonic | p          | psi   | > 1
+        Mode                    | dimensions | psi
+        incompressible subsonic | p/rho      |
+        compressible subsonic   | p          | none
+        compressible transonic  | p          | psi
     \endtable
 
 Usage
@@ -116,8 +99,7 @@ Usage
         phi          | Flux field name            | no       | phi
         rho          | Density field name         | no       | rho
         psi          | Compressibility field name | no       | none
-        gamma        | (Cp/Cv)                    | no       | 1
-        p0           | External pressure          | yes      |
+        p0           | External pressure FunctionalDimensionedField | yes |
     \endtable
 
     Example of the boundary condition specification:
