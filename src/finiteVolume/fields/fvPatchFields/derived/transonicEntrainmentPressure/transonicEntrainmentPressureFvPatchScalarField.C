@@ -44,7 +44,7 @@ transonicEntrainmentPressureFvPatchScalarField
     CvName_(IOobject::groupName("Cv", IOobject::group(psiName_))),
     phiName_(dict.lookupOrDefault<word>("phi", "phi")),
     Mb_(dict.lookupOrDefault<scalar>("Mb", dimless, 0.5)),
-    p0_("p0", dimensions::pressure, dict, p.size())
+    p0_(iF.name(), "p0", p, dimensions::pressure, dict)
 {
     if (dict.found("value"))
     {
@@ -80,7 +80,7 @@ transonicEntrainmentPressureFvPatchScalarField
     CvName_(psf.CvName_),
     phiName_(psf.phiName_),
     Mb_(psf.Mb_),
-    p0_(mapper(psf.p0_))
+    p0_(psf.p0_, p, mapper)
 {}
 
 
@@ -115,7 +115,7 @@ void Foam::transonicEntrainmentPressureFvPatchScalarField::map
     const transonicEntrainmentPressureFvPatchScalarField& toppsf =
         refCast<const transonicEntrainmentPressureFvPatchScalarField>(psf);
 
-    mapper(p0_, toppsf.p0_);
+    p0_.map(toppsf.p0_, mapper);
 }
 
 
@@ -125,11 +125,7 @@ void Foam::transonicEntrainmentPressureFvPatchScalarField::reset
 )
 {
     mixedFvPatchScalarField::reset(psf);
-
-    const transonicEntrainmentPressureFvPatchScalarField& toppsf =
-        refCast<const transonicEntrainmentPressureFvPatchScalarField>(psf);
-
-    p0_.reset(toppsf.p0_);
+    p0_.reset();
 }
 
 
@@ -139,6 +135,8 @@ void Foam::transonicEntrainmentPressureFvPatchScalarField::updateCoeffs()
     {
         return;
     }
+
+    p0_.update();
 
     const surfaceScalarField& phi =
         db().lookupObject<surfaceScalarField>(phiName_);
@@ -174,7 +172,7 @@ void Foam::transonicEntrainmentPressureFvPatchScalarField::updateCoeffs()
     const scalarField gM1ByG = (gamma - 1)/gamma;
 
     refValue() =
-        p0_
+        p0_.primitiveField()
        /pow
         (
             1 - (0.5*gM1ByG)*psip*negPart(Unp)*mag(Unp),
@@ -197,7 +195,7 @@ void Foam::transonicEntrainmentPressureFvPatchScalarField::write
     writeEntryIfDifferent<word>(os, "psi", "psi", psiName_);
     writeEntryIfDifferent<word>(os, "phi", "phi", phiName_);
     writeEntry(os, "Mb", Mb_);
-    writeEntry(os, "p0", p0_);
+    writeEntry(os, p0_);
     writeEntry(os, "value", *this);
 }
 

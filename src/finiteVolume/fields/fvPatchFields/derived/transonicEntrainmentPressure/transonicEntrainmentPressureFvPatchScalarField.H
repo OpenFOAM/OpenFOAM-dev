@@ -35,7 +35,7 @@ Usage
         psi          | Compressibility field name  | no       | psi
         Mb           | Blending Mach No            | no       | 0.5
         phi          | Flux field name             | no       | phi
-        p0           | Reference pressure          | yes      |
+        p0           | Reference pressure FunctionalDimensionedField | yes |
     \endtable
 
     Example of the boundary condition specification:
@@ -61,6 +61,7 @@ SourceFiles
 
 #include "fvPatchFields.H"
 #include "mixedFvPatchFields.H"
+#include "FunctionalDimensionedField.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -92,11 +93,11 @@ class transonicEntrainmentPressureFvPatchScalarField
         //- Name of the flux field
         const word phiName_;
 
-        //-
+        //- Blending Mach No
         const scalar Mb_;
 
         //- Reference pressure
-        scalarField p0_;
+        FunctionalDimensionedField<scalar, fvPatch> p0_;
 
 
 public:
