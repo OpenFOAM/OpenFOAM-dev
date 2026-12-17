@@ -57,7 +57,7 @@ See also
 #define totalTemperatureFvPatchScalarField_H
 
 #include "fixedValueFvPatchFields.H"
-#include "FunctionalDimensionedFieldFwd.H"
+#include "FunctionalDimensionedField.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -90,7 +90,7 @@ class totalTemperatureFvPatchScalarField
         const word CvName_;
 
         //- Reference temperature
-        autoPtr<FunctionalDimensionedField<scalar, fvPatch>> T0_;
+        FunctionalDimensionedField<scalar, fvPatch> T0_;
 
 
 public:
