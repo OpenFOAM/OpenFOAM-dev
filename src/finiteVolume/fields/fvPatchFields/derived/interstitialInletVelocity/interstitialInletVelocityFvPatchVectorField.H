@@ -26,7 +26,8 @@ Class
 
 Description
     Inlet velocity in which the actual interstitial velocity is calculated
-    by dividing the specified inletVelocity field with the local phase-fraction.
+    by dividing the specified inletVelocity FunctionalDimensionedField with
+    the local phase-fraction.
 
     Example of the boundary condition specification:
     \verbatim
@@ -48,6 +49,7 @@ SourceFiles
 #define interstitialInletVelocityFvPatchVectorField_H
 
 #include "fixedValueFvPatchFields.H"
+#include "FunctionalDimensionedField.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -64,7 +66,7 @@ class interstitialInletVelocityFvPatchVectorField
     // Private Data
 
         //- Inlet velocity
-        vectorField inletVelocity_;
+        FunctionalDimensionedField<vector, fvPatch> inletVelocity_;
 
         //- Name of the flux transporting the field
         word alphaName_;

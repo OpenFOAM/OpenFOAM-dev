@@ -40,7 +40,7 @@ interstitialInletVelocityFvPatchVectorField
 )
 :
     fixedValueFvPatchVectorField(p, iF, dict),
-    inletVelocity_("inletVelocity", dimensions::velocity, dict, p.size()),
+    inletVelocity_(iF.name(), "inletVelocity", p, dimensions::velocity, dict),
     alphaName_(dict.lookupOrDefault<word>("alpha", "alpha"))
 {}
 
@@ -55,7 +55,7 @@ interstitialInletVelocityFvPatchVectorField
 )
 :
     fixedValueFvPatchVectorField(ptf, p, iF, mapper),
-    inletVelocity_(mapper(ptf.inletVelocity_)),
+    inletVelocity_(ptf.inletVelocity_, p, mapper),
     alphaName_(ptf.alphaName_)
 {}
 
@@ -86,7 +86,7 @@ void Foam::interstitialInletVelocityFvPatchVectorField::map
     const interstitialInletVelocityFvPatchVectorField& tiptf =
         refCast<const interstitialInletVelocityFvPatchVectorField>(ptf);
 
-    mapper(inletVelocity_, tiptf.inletVelocity_);
+    inletVelocity_.map(tiptf.inletVelocity_, mapper);
 }
 
 
@@ -96,11 +96,7 @@ void Foam::interstitialInletVelocityFvPatchVectorField::reset
 )
 {
     fixedValueFvPatchVectorField::reset(ptf);
-
-    const interstitialInletVelocityFvPatchVectorField& tiptf =
-        refCast<const interstitialInletVelocityFvPatchVectorField>(ptf);
-
-    inletVelocity_.reset(tiptf.inletVelocity_);
+    inletVelocity_.reset();
 }
 
 
@@ -111,10 +107,12 @@ void Foam::interstitialInletVelocityFvPatchVectorField::updateCoeffs()
         return;
     }
 
+    inletVelocity_.update();
+
     const fvPatchField<scalar>& alphap =
         patch().lookupPatchField<volScalarField, scalar>(alphaName_);
 
-    operator==(inletVelocity_/alphap);
+    operator==(inletVelocity_.primitiveField()/alphap);
     fixedValueFvPatchVectorField::updateCoeffs();
 }
 
@@ -123,7 +121,7 @@ void Foam::interstitialInletVelocityFvPatchVectorField::write(Ostream& os) const
 {
     fvPatchField<vector>::write(os);
     writeEntryIfDifferent<word>(os, "alpha", "alpha", alphaName_);
-    writeEntry(os, "inletVelocity", inletVelocity_);
+    writeEntry(os, inletVelocity_);
     writeEntry(os, "value", *this);
 }
 

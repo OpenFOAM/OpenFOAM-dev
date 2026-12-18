@@ -42,15 +42,17 @@ MarshakRadiationFixedTemperatureFvPatchScalarField
 :
     mixedFvPatchScalarField(p, iF, dict, false),
     radiationCoupledBase(p, dict),
-    Trad_("Trad", dimensions::temperature, dict, p.size())
+    Trad_(iF.name(), "Trad", p, dimensions::temperature, dict)
 {
     // refValue updated on each call to updateCoeffs()
-    refValue() = 4.0*constant::physicoChemical::sigma.value()*pow4(Trad_);
+    refValue() =
+        4.0*constant::physicoChemical::sigma.value()
+       *pow4(Trad_.primitiveField());
 
     // zero gradient
-    refGrad() = 0.0;
+    refGrad() = 0;
 
-    valueFraction() = 1.0;
+    valueFraction() = 1;
 
     scalarField::operator=(refValue());
 }
@@ -59,39 +61,39 @@ MarshakRadiationFixedTemperatureFvPatchScalarField
 Foam::MarshakRadiationFixedTemperatureFvPatchScalarField::
 MarshakRadiationFixedTemperatureFvPatchScalarField
 (
-    const MarshakRadiationFixedTemperatureFvPatchScalarField& ptf,
+    const MarshakRadiationFixedTemperatureFvPatchScalarField& psf,
     const fvPatch& p,
     const DimensionedField<scalar, fvMesh>& iF,
     const fieldMapper& mapper
 )
 :
-    mixedFvPatchScalarField(ptf, p, iF, mapper),
+    mixedFvPatchScalarField(psf, p, iF, mapper),
     radiationCoupledBase
     (
         p,
-        ptf.emissivityMethod(),
-        ptf.emissivity_,
+        psf.emissivityMethod(),
+        psf.emissivity_,
         mapper
     ),
-    Trad_(mapper(ptf.Trad_))
+    Trad_(psf.Trad_, p, mapper)
 {}
 
 
 Foam::MarshakRadiationFixedTemperatureFvPatchScalarField::
 MarshakRadiationFixedTemperatureFvPatchScalarField
 (
-    const MarshakRadiationFixedTemperatureFvPatchScalarField& ptf,
+    const MarshakRadiationFixedTemperatureFvPatchScalarField& psf,
     const DimensionedField<scalar, fvMesh>& iF
 )
 :
-    mixedFvPatchScalarField(ptf, iF),
+    mixedFvPatchScalarField(psf, iF),
     radiationCoupledBase
     (
-        ptf.patch(),
-        ptf.emissivityMethod(),
-        ptf.emissivity_
+        psf.patch(),
+        psf.emissivityMethod(),
+        psf.emissivity_
     ),
-    Trad_(ptf.Trad_)
+    Trad_(psf.Trad_)
 {}
 
 
@@ -99,30 +101,27 @@ MarshakRadiationFixedTemperatureFvPatchScalarField
 
 void Foam::MarshakRadiationFixedTemperatureFvPatchScalarField::map
 (
-    const fvPatchScalarField& ptf,
+    const fvPatchScalarField& psf,
     const fieldMapper& mapper
 )
 {
-    mixedFvPatchScalarField::map(ptf, mapper);
-    radiationCoupledBase::map(ptf, mapper);
-    const MarshakRadiationFixedTemperatureFvPatchScalarField& mrptf =
-        refCast<const MarshakRadiationFixedTemperatureFvPatchScalarField>(ptf);
+    mixedFvPatchScalarField::map(psf, mapper);
+    radiationCoupledBase::map(psf, mapper);
+    const MarshakRadiationFixedTemperatureFvPatchScalarField& mrpsf =
+        refCast<const MarshakRadiationFixedTemperatureFvPatchScalarField>(psf);
 
-    mapper(Trad_, mrptf.Trad_);
+    Trad_.map(mrpsf.Trad_, mapper);
 }
 
 
 void Foam::MarshakRadiationFixedTemperatureFvPatchScalarField::reset
 (
-    const fvPatchScalarField& ptf
+    const fvPatchScalarField& psf
 )
 {
-    mixedFvPatchScalarField::reset(ptf);
-    radiationCoupledBase::reset(ptf);
-    const MarshakRadiationFixedTemperatureFvPatchScalarField& mrptf =
-        refCast<const MarshakRadiationFixedTemperatureFvPatchScalarField>(ptf);
-
-    Trad_.reset(mrptf.Trad_);
+    mixedFvPatchScalarField::reset(psf);
+    radiationCoupledBase::reset(psf);
+    Trad_.reset();
 }
 
 
@@ -133,13 +132,17 @@ void Foam::MarshakRadiationFixedTemperatureFvPatchScalarField::updateCoeffs()
         return;
     }
 
+    Trad_.update();
+
     // Since we're inside initEvaluate/evaluate there might be processor
     // comms underway. Change the tag we use.
     int oldTag = UPstream::msgType();
     UPstream::msgType() = oldTag+1;
 
     // Re-calc reference value
-    refValue() = 4.0*constant::physicoChemical::sigma.value()*pow4(Trad_);
+    refValue() =
+        4.0*constant::physicoChemical::sigma.value()
+       *pow4(Trad_.primitiveField());
 
     // Diffusion coefficient - created by radiation model's ::updateCoeffs()
     const scalarField& gamma =
@@ -166,7 +169,7 @@ void Foam::MarshakRadiationFixedTemperatureFvPatchScalarField::write
 {
     mixedFvPatchScalarField::write(os);
     radiationCoupledBase::write(os);
-    writeEntry(os, "Trad", Trad_);
+    writeEntry(os, Trad_);
 }
 
 

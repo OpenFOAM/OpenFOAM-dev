@@ -38,7 +38,7 @@ Foam::turbulentInletFvPatchField<Type>::turbulentInletFvPatchField
     fixedValueFvPatchField<Type>(p, iF, dict, false),
     ranGen_(label(0)),
     fluctuationScale_(dict.lookup<Type>("fluctuationScale", units::fraction)),
-    referenceField_("referenceField", iF.dimensions(), dict, p.size()),
+    referenceField_(iF.name(), "referenceField", p, iF.dimensions(), dict),
     alpha_(dict.lookupOrDefault<scalar>("alpha", units::fraction, 0.1)),
     curTimeIndex_(-1)
 {
@@ -68,7 +68,7 @@ Foam::turbulentInletFvPatchField<Type>::turbulentInletFvPatchField
     fixedValueFvPatchField<Type>(ptf, p, iF, mapper),
     ranGen_(label(0)),
     fluctuationScale_(ptf.fluctuationScale_),
-    referenceField_(mapper(ptf.referenceField_)),
+    referenceField_(ptf.referenceField_, p, mapper),
     alpha_(ptf.alpha_),
     curTimeIndex_(-1)
 {}
@@ -104,7 +104,7 @@ void Foam::turbulentInletFvPatchField<Type>::map
     const turbulentInletFvPatchField<Type>& tiptf =
         refCast<const turbulentInletFvPatchField<Type>>(ptf);
 
-    mapper(referenceField_, tiptf.referenceField_);
+    referenceField_.map(tiptf.referenceField_, mapper);
 }
 
 
@@ -115,11 +115,7 @@ void Foam::turbulentInletFvPatchField<Type>::reset
 )
 {
     fixedValueFvPatchField<Type>::reset(ptf);
-
-    const turbulentInletFvPatchField<Type>& tiptf =
-        refCast<const turbulentInletFvPatchField<Type>>(ptf);
-
-    referenceField_.reset(tiptf.referenceField_);
+    referenceField_.reset();
 }
 
 
@@ -133,6 +129,8 @@ void Foam::turbulentInletFvPatchField<Type>::updateCoeffs()
 
     if (curTimeIndex_ != this->time().timeIndex())
     {
+        referenceField_.update();
+
         Field<Type>& patchField = *this;
 
         Field<Type> randomField(this->size());
@@ -150,12 +148,12 @@ void Foam::turbulentInletFvPatchField<Type>::updateCoeffs()
             (1 - alpha_)*patchField
           + alpha_*
             (
-                referenceField_
+                referenceField_.primitiveField()
               + rmsCorr*cmptMultiply
                 (
                     randomField - scalar(0.5)*pTraits<Type>::one,
                     fluctuationScale_
-                )*mag(referenceField_)
+                )*mag(referenceField_.primitiveField())
             );
 
         curTimeIndex_ = this->time().timeIndex();
@@ -170,7 +168,7 @@ void Foam::turbulentInletFvPatchField<Type>::write(Ostream& os) const
 {
     fvPatchField<Type>::write(os);
     writeEntry(os, "fluctuationScale", fluctuationScale_);
-    writeEntry(os, "referenceField", referenceField_);
+    writeEntry(os, referenceField_);
     writeEntry(os, "alpha", alpha_);
     writeEntry(os, "value", *this);
 }

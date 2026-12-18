@@ -33,7 +33,7 @@ Description
 Usage
     \table
         Property     | Description             | Required    | Default value
-        refValue     | reference value         | yes         |
+        refValue     | reference value FunctionalDimensionedField | yes |
     \endtable
 
     Example of the boundary condition specification:
@@ -60,8 +60,8 @@ SourceFiles
 #ifndef surfaceNormalFixedValueFvPatchVectorField_H
 #define surfaceNormalFixedValueFvPatchVectorField_H
 
-#include "fvPatchFields.H"
 #include "fixedValueFvPatchFields.H"
+#include "FunctionalDimensionedField.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -78,7 +78,7 @@ class surfaceNormalFixedValueFvPatchVectorField
 {
     // Private Data
 
-        scalarField refValue_;
+        FunctionalDimensionedField<scalar, fvPatch> refValue_;
 
 
 public:

@@ -177,23 +177,6 @@ public:
 
         // Access
 
-            //- Return the name of phi
-            const word& phiName() const
-            {
-                return phiName_;
-            }
-
-            //- Return reference to the name of phi to allow adjustment
-            word& phiName()
-            {
-                return phiName_;
-            }
-
-            Switch fixTangentialInflow() const
-            {
-                return fixTangentialInflow_;
-            }
-
             //- Return the BC which provides the normal component of velocity
             const fvPatchVectorField& normalVelocity() const
             {

@@ -39,29 +39,29 @@ surfaceNormalFixedValueFvPatchVectorField
 )
 :
     fixedValueFvPatchVectorField(p, iF, dict, false),
-    refValue_("refValue", iF.dimensions(), dict, p.size())
+    refValue_(iF.name(), "refValue", p, iF.dimensions(), dict)
 {
-    vectorField::operator=(refValue_*patch().nf());
+    vectorField::operator=(refValue_.primitiveField()*patch().nf());
 }
 
 
 Foam::surfaceNormalFixedValueFvPatchVectorField::
 surfaceNormalFixedValueFvPatchVectorField
 (
-    const surfaceNormalFixedValueFvPatchVectorField& ptf,
+    const surfaceNormalFixedValueFvPatchVectorField& psf,
     const fvPatch& p,
     const DimensionedField<vector, fvMesh>& iF,
     const fieldMapper& mapper
 )
 :
     fixedValueFvPatchVectorField(p, iF),
-    refValue_(mapper(ptf.refValue_))
+    refValue_(psf.refValue_, p, mapper)
 {
-    // Note: calculate product only on ptf to avoid multiplication on
+    // Note: calculate product only on psf to avoid multiplication on
     // unset values in reconstructPar.
     vectorField::operator=
     (
-        mapper(eval(ptf.refValue_*ptf.patch().nf()))
+        mapper(eval(psf.refValue_.primitiveField()*psf.patch().nf()))
     );
 }
 
@@ -82,30 +82,26 @@ surfaceNormalFixedValueFvPatchVectorField
 
 void Foam::surfaceNormalFixedValueFvPatchVectorField::map
 (
-    const fvPatchVectorField& ptf,
+    const fvPatchVectorField& psf,
     const fieldMapper& mapper
 )
 {
-    fixedValueFvPatchVectorField::map(ptf, mapper);
+    fixedValueFvPatchVectorField::map(psf, mapper);
 
-    const surfaceNormalFixedValueFvPatchVectorField& tiptf =
-        refCast<const surfaceNormalFixedValueFvPatchVectorField>(ptf);
+    const surfaceNormalFixedValueFvPatchVectorField& tipsf =
+        refCast<const surfaceNormalFixedValueFvPatchVectorField>(psf);
 
-    mapper(refValue_, tiptf.refValue_);
+    refValue_.map(tipsf.refValue_, mapper);
 }
 
 
 void Foam::surfaceNormalFixedValueFvPatchVectorField::reset
 (
-    const fvPatchVectorField& ptf
+    const fvPatchVectorField& psf
 )
 {
-    fixedValueFvPatchVectorField::reset(ptf);
-
-    const surfaceNormalFixedValueFvPatchVectorField& tiptf =
-        refCast<const surfaceNormalFixedValueFvPatchVectorField>(ptf);
-
-    refValue_.reset(tiptf.refValue_);
+    fixedValueFvPatchVectorField::reset(psf);
+    refValue_.reset();
 }
 
 
@@ -116,7 +112,9 @@ void Foam::surfaceNormalFixedValueFvPatchVectorField::updateCoeffs()
         return;
     }
 
-    operator==(refValue_*patch().nf());
+    refValue_.update();
+
+    operator==(refValue_.primitiveField()*patch().nf());
 
     fvPatchVectorField::updateCoeffs();
 }
@@ -125,7 +123,7 @@ void Foam::surfaceNormalFixedValueFvPatchVectorField::updateCoeffs()
 void Foam::surfaceNormalFixedValueFvPatchVectorField::write(Ostream& os) const
 {
     fvPatchVectorField::write(os);
-    writeEntry(os, "refValue", refValue_);
+    writeEntry(os, refValue_);
 }
 
 

@@ -59,6 +59,7 @@ SourceFiles
 #define pressureFvPatchScalarField_H
 
 #include "fixedValueFvPatchFields.H"
+#include "FunctionalDimensionedField.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -79,7 +80,7 @@ protected:
     // Protected data
 
         //- Static pressure
-        scalarField p_;
+        FunctionalDimensionedField<scalar, fvPatch> p_;
 
 
 public:
@@ -132,21 +133,6 @@ public:
 
 
     // Member Functions
-
-        // Access
-
-            //- Return the static pressure
-            const scalarField& p() const
-            {
-                return p_;
-            }
-
-            //- Return reference to the static pressure to allow adjustment
-            scalarField& p()
-            {
-                return p_;
-            }
-
 
         // Mapping functions
 

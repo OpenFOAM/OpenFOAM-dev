@@ -42,7 +42,7 @@ pressureDirectedInletOutletVelocityFvPatchVectorField
     mixedFvPatchVectorField(p, iF, dict, false),
     phiName_(dict.lookupOrDefault<word>("phi", "phi")),
     rhoName_(dict.lookupOrDefault<word>("rho", "rho")),
-    inletDir_("inletDirection", dimless, dict, p.size())
+    inletDir_(iF.name(), "inletDirection", p, dimless, dict)
 {
     vectorField::operator=
     (
@@ -50,23 +50,23 @@ pressureDirectedInletOutletVelocityFvPatchVectorField
     );
     refValue() = *this;
     refGrad() = Zero;
-    valueFraction() = 0.0;
+    valueFraction() = 0;
 }
 
 
 Foam::pressureDirectedInletOutletVelocityFvPatchVectorField::
 pressureDirectedInletOutletVelocityFvPatchVectorField
 (
-    const pressureDirectedInletOutletVelocityFvPatchVectorField& ptf,
+    const pressureDirectedInletOutletVelocityFvPatchVectorField& psf,
     const fvPatch& p,
     const DimensionedField<vector, fvMesh>& iF,
     const fieldMapper& mapper
 )
 :
-    mixedFvPatchVectorField(ptf, p, iF, mapper),
-    phiName_(ptf.phiName_),
-    rhoName_(ptf.rhoName_),
-    inletDir_(mapper(ptf.inletDir_))
+    mixedFvPatchVectorField(psf, p, iF, mapper),
+    phiName_(psf.phiName_),
+    rhoName_(psf.rhoName_),
+    inletDir_(psf.inletDir_, p, mapper)
 {}
 
 
@@ -88,32 +88,27 @@ pressureDirectedInletOutletVelocityFvPatchVectorField
 
 void Foam::pressureDirectedInletOutletVelocityFvPatchVectorField::map
 (
-    const fvPatchVectorField& ptf,
+    const fvPatchVectorField& psf,
     const fieldMapper& mapper
 )
 {
-    mixedFvPatchVectorField::map(ptf, mapper);
+    mixedFvPatchVectorField::map(psf, mapper);
 
-    const pressureDirectedInletOutletVelocityFvPatchVectorField& tiptf =
+    const pressureDirectedInletOutletVelocityFvPatchVectorField& tipsf =
         refCast<const pressureDirectedInletOutletVelocityFvPatchVectorField>
-        (ptf);
+        (psf);
 
-    mapper(inletDir_, tiptf.inletDir_);
+    inletDir_.map(tipsf.inletDir_, mapper);
 }
 
 
 void Foam::pressureDirectedInletOutletVelocityFvPatchVectorField::reset
 (
-    const fvPatchVectorField& ptf
+    const fvPatchVectorField& psf
 )
 {
-    mixedFvPatchVectorField::reset(ptf);
-
-    const pressureDirectedInletOutletVelocityFvPatchVectorField& tiptf =
-        refCast<const pressureDirectedInletOutletVelocityFvPatchVectorField>
-        (ptf);
-
-    inletDir_.reset(tiptf.inletDir_);
+    mixedFvPatchVectorField::reset(psf);
+    inletDir_.reset();
 }
 
 
@@ -124,6 +119,8 @@ void Foam::pressureDirectedInletOutletVelocityFvPatchVectorField::updateCoeffs()
         return;
     }
 
+    inletDir_.update();
+
     const surfaceScalarField& phi =
         db().lookupObject<surfaceScalarField>(phiName_);
 
@@ -131,18 +128,18 @@ void Foam::pressureDirectedInletOutletVelocityFvPatchVectorField::updateCoeffs()
         patch().patchField<surfaceScalarField, scalar>(phi);
 
     tmp<vectorField> n = patch().nf();
-    tmp<scalarField> ndmagS = (n & inletDir_)*patch().magSf();
+    tmp<scalarField> ndmagS = (n & inletDir_.primitiveField())*patch().magSf();
 
     if (phi.dimensions() == dimensions::volumetricFlux)
     {
-        refValue() = inletDir_*phip/ndmagS;
+        refValue() = inletDir_.primitiveField()*phip/ndmagS;
     }
     else if (phi.dimensions() == dimensions::massFlux)
     {
         const fvPatchField<scalar>& rhop =
             patch().lookupPatchField<volScalarField, scalar>(rhoName_);
 
-        refValue() = inletDir_*phip/(rhop*ndmagS);
+        refValue() = inletDir_.primitiveField()*phip/(rhop*ndmagS);
     }
     else
     {
@@ -168,7 +165,7 @@ void Foam::pressureDirectedInletOutletVelocityFvPatchVectorField::write
     fvPatchVectorField::write(os);
     writeEntryIfDifferent<word>(os, "phi", "phi", phiName_);
     writeEntryIfDifferent<word>(os, "rho", "rho", rhoName_);
-    writeEntry(os, "inletDirection", inletDir_);
+    writeEntry(os, inletDir_);
     writeEntry(os, "value", *this);
 }
 
@@ -185,7 +182,8 @@ void Foam::pressureDirectedInletOutletVelocityFvPatchVectorField::operator=
 
     vectorField::operator=
     (
-        valueFraction()*(inletDir_*(inletDir_ & pvf))
+        valueFraction()
+       *(inletDir_.primitiveField()*(inletDir_.primitiveField() & pvf))
       + (1 - valueFraction())*pvf
     );
 }

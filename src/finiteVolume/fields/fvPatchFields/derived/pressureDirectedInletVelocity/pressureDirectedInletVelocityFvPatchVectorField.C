@@ -42,23 +42,23 @@ pressureDirectedInletVelocityFvPatchVectorField
     fixedValueFvPatchVectorField(p, iF, dict),
     phiName_(dict.lookupOrDefault<word>("phi", "phi")),
     rhoName_(dict.lookupOrDefault<word>("rho", "rho")),
-    inletDir_("inletDirection", dimless, dict, p.size())
+    inletDir_(iF.name(), "inletDirection", p, dimless, dict)
 {}
 
 
 Foam::pressureDirectedInletVelocityFvPatchVectorField::
 pressureDirectedInletVelocityFvPatchVectorField
 (
-    const pressureDirectedInletVelocityFvPatchVectorField& ptf,
+    const pressureDirectedInletVelocityFvPatchVectorField& psf,
     const fvPatch& p,
     const DimensionedField<vector, fvMesh>& iF,
     const fieldMapper& mapper
 )
 :
-    fixedValueFvPatchVectorField(ptf, p, iF, mapper),
-    phiName_(ptf.phiName_),
-    rhoName_(ptf.rhoName_),
-    inletDir_(mapper(ptf.inletDir_))
+    fixedValueFvPatchVectorField(psf, p, iF, mapper),
+    phiName_(psf.phiName_),
+    rhoName_(psf.rhoName_),
+    inletDir_(psf.inletDir_, p, mapper)
 {}
 
 
@@ -80,30 +80,26 @@ pressureDirectedInletVelocityFvPatchVectorField
 
 void Foam::pressureDirectedInletVelocityFvPatchVectorField::map
 (
-    const fvPatchVectorField& ptf,
+    const fvPatchVectorField& psf,
     const fieldMapper& mapper
 )
 {
-    fixedValueFvPatchVectorField::map(ptf, mapper);
+    fixedValueFvPatchVectorField::map(psf, mapper);
 
-    const pressureDirectedInletVelocityFvPatchVectorField& tiptf =
-        refCast<const pressureDirectedInletVelocityFvPatchVectorField>(ptf);
+    const pressureDirectedInletVelocityFvPatchVectorField& tipsf =
+        refCast<const pressureDirectedInletVelocityFvPatchVectorField>(psf);
 
-    mapper(inletDir_, tiptf.inletDir_);
+    inletDir_.map(tipsf.inletDir_, mapper);
 }
 
 
 void Foam::pressureDirectedInletVelocityFvPatchVectorField::reset
 (
-    const fvPatchVectorField& ptf
+    const fvPatchVectorField& psf
 )
 {
-    fixedValueFvPatchVectorField::reset(ptf);
-
-    const pressureDirectedInletVelocityFvPatchVectorField& tiptf =
-        refCast<const pressureDirectedInletVelocityFvPatchVectorField>(ptf);
-
-    inletDir_.reset(tiptf.inletDir_);
+    fixedValueFvPatchVectorField::reset(psf);
+    inletDir_.reset();
 }
 
 
@@ -114,6 +110,8 @@ void Foam::pressureDirectedInletVelocityFvPatchVectorField::updateCoeffs()
         return;
     }
 
+    inletDir_.update();
+
     const surfaceScalarField& phi =
         db().lookupObject<surfaceScalarField>(phiName_);
 
@@ -121,18 +119,18 @@ void Foam::pressureDirectedInletVelocityFvPatchVectorField::updateCoeffs()
         patch().patchField<surfaceScalarField, scalar>(phi);
 
     tmp<vectorField> n = patch().nf();
-    tmp<scalarField> ndmagS = (n & inletDir_)*patch().magSf();
+    tmp<scalarField> ndmagS = (n & inletDir_.primitiveField())*patch().magSf();
 
     if (phi.dimensions() == dimensions::volumetricFlux)
     {
-        operator==(inletDir_*phip/ndmagS);
+        operator==(inletDir_.primitiveField()*phip/ndmagS);
     }
     else if (phi.dimensions() == dimensions::massFlux)
     {
         const fvPatchField<scalar>& rhop =
             patch().lookupPatchField<volScalarField, scalar>(rhoName_);
 
-        operator==(inletDir_*phip/(rhop*ndmagS));
+        operator==(inletDir_.primitiveField()*phip/(rhop*ndmagS));
     }
     else
     {
@@ -156,7 +154,7 @@ void Foam::pressureDirectedInletVelocityFvPatchVectorField::write
     fvPatchVectorField::write(os);
     writeEntryIfDifferent<word>(os, "phi", "phi", phiName_);
     writeEntryIfDifferent<word>(os, "rho", "rho", rhoName_);
-    writeEntry(os, "inletDirection", inletDir_);
+    writeEntry(os, inletDir_);
     writeEntry(os, "value", *this);
 }
 
@@ -171,7 +169,10 @@ void Foam::pressureDirectedInletVelocityFvPatchVectorField::operator=
     tmp<vectorField> pvf(new vectorField(size()));
     a.assign(pvf.ref());
 
-    vectorField::operator=(inletDir_*(inletDir_ & pvf));
+    vectorField::operator=
+    (
+        inletDir_.primitiveField()*(inletDir_.primitiveField() & pvf)
+    );
 }
 
 

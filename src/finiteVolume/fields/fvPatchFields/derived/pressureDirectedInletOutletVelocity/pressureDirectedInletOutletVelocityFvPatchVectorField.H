@@ -35,7 +35,7 @@ Usage
         Property     | Description             | Required    | Default value
         phi          | flux field name         | no          | phi
         rho          | density field name      | no          | rho
-        inletDirection | inlet direction per patch face | yes |
+        inletDirection | inlet direction FunctionalDimensionedField | yes |
     \endtable
 
     Example of the boundary condition specification:
@@ -69,6 +69,7 @@ SourceFiles
 
 #include "fvPatchFields.H"
 #include "mixedFvPatchFields.H"
+#include "FunctionalDimensionedField.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -92,7 +93,7 @@ class pressureDirectedInletOutletVelocityFvPatchVectorField
         word rhoName_;
 
         //- Inlet direction
-        vectorField inletDir_;
+        FunctionalDimensionedField<vector, fvPatch> inletDir_;
 
 
 public:
@@ -160,33 +161,6 @@ public:
             virtual bool assignable() const
             {
                 return true;
-            }
-
-
-        // Access
-
-            //- Return the name of rho
-            const word& rhoName() const
-            {
-                return rhoName_;
-            }
-
-            //- Return reference to the name of rho to allow adjustment
-            word& rhoName()
-            {
-                return rhoName_;
-            }
-
-            //- Return the name of phi
-            const word& phiName() const
-            {
-                return phiName_;
-            }
-
-            //- Return reference to the name of phi to allow adjustment
-            word& phiName()
-            {
-                return phiName_;
             }
 
 

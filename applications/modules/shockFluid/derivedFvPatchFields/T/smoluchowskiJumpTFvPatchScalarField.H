@@ -36,6 +36,7 @@ SourceFiles
 #define smoluchowskiJumpTFvPatchScalarField_H
 
 #include "mixedFvPatchFields.H"
+#include "FunctionalDimensionedField.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -50,7 +51,6 @@ class smoluchowskiJumpTFvPatchScalarField
 :
     public mixedFvPatchScalarField
 {
-
     // Private Data
 
         //- Velocity field name, default = "U"
@@ -75,7 +75,7 @@ class smoluchowskiJumpTFvPatchScalarField
         scalar accommodationCoeff_;
 
         //- Wall surface temperature
-        scalarField Twall_;
+        FunctionalDimensionedField<scalar, fvPatch> Twall_;
 
 
 public:

@@ -45,7 +45,7 @@ Foam::maxwellSlipUFvPatchVectorField::maxwellSlipUFvPatchVectorField
     psiName_(dict.lookupOrDefault<word>("psi", "psi")),
     muName_(dict.lookupOrDefault<word>("mu", "mu")),
     accommodationCoeff_(dict.lookup<scalar>("accommodationCoeff")),
-    Uwall_("Uwall", dimensions::velocity, dict, p.size()),
+    Uwall_(iF.name(), "Uwall", p, dimensions::velocity, dict),
     thermalCreep_(dict.lookupOrDefault("thermalCreep", true)),
     curvature_(dict.lookupOrDefault("curvature", true))
 {
@@ -94,7 +94,7 @@ Foam::maxwellSlipUFvPatchVectorField::maxwellSlipUFvPatchVectorField
     psiName_(mspvf.psiName_),
     muName_(mspvf.muName_),
     accommodationCoeff_(mspvf.accommodationCoeff_),
-    Uwall_(mapper(mspvf.Uwall_)),
+    Uwall_(mspvf.Uwall_, p, mapper),
     thermalCreep_(mspvf.thermalCreep_),
     curvature_(mspvf.curvature_)
 {}
@@ -131,7 +131,7 @@ void Foam::maxwellSlipUFvPatchVectorField::map
     const maxwellSlipUFvPatchVectorField& mspvf =
         refCast<const maxwellSlipUFvPatchVectorField>(pvf);
 
-    mapper(Uwall_, mspvf.Uwall_);
+    Uwall_.map(mspvf.Uwall_, mapper);
 }
 
 
@@ -141,11 +141,7 @@ void Foam::maxwellSlipUFvPatchVectorField::reset
 )
 {
     mixedFixedValueSlipFvPatchVectorField::reset(pvf);
-
-    const maxwellSlipUFvPatchVectorField& mspvf =
-        refCast<const maxwellSlipUFvPatchVectorField>(pvf);
-
-    Uwall_.reset(mspvf.Uwall_);
+    Uwall_.reset();
 }
 
 
@@ -155,6 +151,8 @@ void Foam::maxwellSlipUFvPatchVectorField::updateCoeffs()
     {
         return;
     }
+
+    Uwall_.update();
 
     const fvPatchScalarField& pmu =
         patch().lookupPatchField<volScalarField, scalar>(muName_);
@@ -211,7 +209,7 @@ void Foam::maxwellSlipUFvPatchVectorField::write(Ostream& os) const
     writeEntryIfDifferent<word>(os, "mu", "mu", muName_);
 
     writeEntry(os, "accommodationCoeff", accommodationCoeff_);
-    writeEntry(os, "Uwall", Uwall_);
+    writeEntry(os, Uwall_);
     writeEntry(os, "thermalCreep", thermalCreep_);
     writeEntry(os, "curvature", curvature_);
 

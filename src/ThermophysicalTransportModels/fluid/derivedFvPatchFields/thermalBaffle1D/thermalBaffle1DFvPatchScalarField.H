@@ -93,7 +93,7 @@ SourceFiles
 #define thermalBaffle1DFvPatchScalarField_H
 
 #include "mixedFvPatchFields.H"
-#include "autoPtr.H"
+#include "FunctionalDimensionedField.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -120,10 +120,10 @@ class thermalBaffle1DFvPatchScalarField
         bool baffleActivated_;
 
         //- Baffle thickness [m]
-        mutable scalarField thickness_;
+        autoPtr<FunctionalDimensionedField<scalar, fvPatch>> thickness_;
 
         //- Source heat flux [W/m^2]
-        mutable scalarField qs_;
+        autoPtr<FunctionalDimensionedField<scalar, fvPatch>> qs_;
 
         //- Solid thermo
         mutable autoPtr<solidType> solidPtr_;
@@ -143,11 +143,11 @@ class thermalBaffle1DFvPatchScalarField
         //- Return const solid thermo
         const solidType& solid() const;
 
+        //- Return thickness from master
+        tmp<scalarField> thickness() const;
+
         //- Return source heat flux from master
         tmp<scalarField> qs() const;
-
-        //- Return thickness from master
-        tmp<scalarField> baffleThickness() const;
 
         //- Is this patch the owner?
         bool owner() const;

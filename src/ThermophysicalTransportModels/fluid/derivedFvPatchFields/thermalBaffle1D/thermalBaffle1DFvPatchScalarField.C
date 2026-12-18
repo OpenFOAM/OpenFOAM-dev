@@ -50,8 +50,33 @@ thermalBaffle1DFvPatchScalarField
     mixedFvPatchScalarField(p, iF, dict, false),
     TName_("T"),
     baffleActivated_(dict.lookupOrDefault<bool>("baffleActivated", true)),
-    thickness_(),
-    qs_(p.size(), 0),
+    thickness_
+    (
+        this->owner()
+      ? new FunctionalDimensionedField<scalar, fvPatch>
+        (
+            iF.name(),
+            "thickness",
+            p,
+            dimensions::length,
+            dict
+        )
+      : nullptr
+    ),
+    qs_
+    (
+        this->owner()
+      ? new FunctionalDimensionedField<scalar, fvPatch>
+        (
+            iF.name(),
+            "qs",
+            p,
+            dimensions::heatFluxDensity,
+            dict,
+            0
+        )
+      : nullptr
+    ),
     solidPtr_
     (
         this->owner()
@@ -75,28 +100,6 @@ thermalBaffle1DFvPatchScalarField
     (
         scalarField("value", iF.dimensions(), dict, p.size())
     );
-
-    if (dict.found("thickness"))
-    {
-        thickness_ = scalarField
-        (
-            "thickness",
-            dimensions::length,
-            dict,
-            p.size()
-        );
-    }
-
-    if (dict.found("qs"))
-    {
-        qs_ = scalarField
-        (
-            "qs",
-            dimensions::heatFluxDensity,
-            dict,
-            p.size()
-        );
-    }
 
     if (dict.found("qrPrevious"))
     {
@@ -147,8 +150,28 @@ thermalBaffle1DFvPatchScalarField
     mixedFvPatchScalarField(ptf, p, iF, mapper),
     TName_(ptf.TName_),
     baffleActivated_(ptf.baffleActivated_),
-    thickness_(mapper(ptf.thickness_)),
-    qs_(mapper(ptf.qs_)),
+    thickness_
+    (
+        ptf.thickness_.valid()
+      ? new FunctionalDimensionedField<scalar, fvPatch>
+        (
+            ptf.thickness_(),
+            p,
+            mapper
+        )
+      : nullptr
+    ),
+    qs_
+    (
+        ptf.qs_.valid()
+      ? new FunctionalDimensionedField<scalar, fvPatch>
+        (
+            ptf.qs_(),
+            p,
+            mapper
+        )
+      : nullptr
+    ),
     solidPtr_(ptf.solidPtr_),
     qrPrevious_(mapper(ptf.qrPrevious_)),
     qrRelaxation_(ptf.qrRelaxation_),
@@ -167,8 +190,24 @@ thermalBaffle1DFvPatchScalarField
     mixedFvPatchScalarField(ptf, iF),
     TName_(ptf.TName_),
     baffleActivated_(ptf.baffleActivated_),
-    thickness_(ptf.thickness_),
-    qs_(ptf.qs_),
+    thickness_
+    (
+        ptf.thickness_.valid()
+      ? new FunctionalDimensionedField<scalar, fvPatch>
+        (
+            ptf.thickness_()
+        )
+      : nullptr
+    ),
+    qs_
+    (
+        ptf.qs_.valid()
+      ? new FunctionalDimensionedField<scalar, fvPatch>
+        (
+            ptf.qs_()
+        )
+      : nullptr
+    ),
     solidPtr_(ptf.solidPtr_),
     qrPrevious_(ptf.qrPrevious_),
     qrRelaxation_(ptf.qrRelaxation_),
@@ -231,25 +270,17 @@ const solidType& thermalBaffle1DFvPatchScalarField<solidType>::solid() const
 
 template<class solidType>
 tmp<scalarField> thermalBaffle1DFvPatchScalarField<solidType>::
-baffleThickness() const
+thickness() const
 {
     if (this->owner())
     {
-        if (thickness_.size() != patch().size())
-        {
-            FatalErrorInFunction
-                << " Field thickness has not been specified "
-                << " for patch " << this->patch().name()
-                << exit(FatalError);
-        }
-
-        return thickness_;
+        return thickness_();
     }
     else
     {
         const mappedFvPatchBaseBase& mapper =
             mappedFvPatchBaseBase::getMap(patch());
-        return mapper.fromNeighbour(nbrField().baffleThickness());
+        return mapper.fromNeighbour(nbrField().thickness());
     }
 }
 
@@ -259,7 +290,7 @@ tmp<scalarField> thermalBaffle1DFvPatchScalarField<solidType>::qs() const
 {
     if (this->owner())
     {
-         return qs_;
+        return qs_();
     }
     else
     {
@@ -284,8 +315,8 @@ void thermalBaffle1DFvPatchScalarField<solidType>::map
 
     if (this->owner())
     {
-        mapper(thickness_, tiptf.thickness_);
-        mapper(qs_, tiptf.qs_);
+        thickness_->map(tiptf.thickness_(), mapper);
+        qs_->map(tiptf.qs_(), mapper);
     }
 }
 
@@ -298,13 +329,10 @@ void thermalBaffle1DFvPatchScalarField<solidType>::reset
 {
     mixedFvPatchScalarField::reset(ptf);
 
-    const thermalBaffle1DFvPatchScalarField& tiptf =
-        refCast<const thermalBaffle1DFvPatchScalarField>(ptf);
-
     if (this->owner())
     {
-        thickness_.reset(tiptf.thickness_);
-        qs_.reset(tiptf.qs_);
+        thickness_->reset();
+        qs_->reset();
     }
 }
 
@@ -327,6 +355,12 @@ void thermalBaffle1DFvPatchScalarField<solidType>::updateCoeffs()
 
     if (baffleActivated_)
     {
+        if (this->owner())
+        {
+            thickness_->update();
+            qs_->update();
+        }
+
         const thermophysicalTransportModel& ttm =
             db().objectRegistry::template lookupObject
             <
@@ -369,7 +403,7 @@ void thermalBaffle1DFvPatchScalarField<solidType>::updateCoeffs()
             kappas[i] = solid().kappa(0.0, (Tp[i] + nbrTp[i])/2.0);
         }
 
-        const scalarField kappaByDeltaSolid(kappas/baffleThickness());
+        const scalarField kappaByDeltaSolid(kappas/thickness());
 
         const scalarField alpha(kappaByDeltaSolid - qr/Tp);
 
@@ -408,8 +442,8 @@ void thermalBaffle1DFvPatchScalarField<solidType>::write(Ostream& os) const
 
     if (this->owner())
     {
-        writeEntry(os, "thickness", baffleThickness()());
-        writeEntry(os, "qs", qs()());
+        writeEntry(os, thickness_());
+        writeEntry(os, qs_());
         solid().write(os);
     }
 

@@ -75,6 +75,7 @@ SourceFiles
 
 #include "randomGenerator.H"
 #include "fixedValueFvPatchFields.H"
+#include "FunctionalDimensionedField.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -99,7 +100,7 @@ class turbulentInletFvPatchField
         Type fluctuationScale_;
 
         //- Reference field
-        Field<Type> referenceField_;
+        FunctionalDimensionedField<Type, fvPatch> referenceField_;
 
         //- Fraction of RMS component to apply to last time step values
         scalar alpha_;
@@ -161,33 +162,6 @@ public:
 
 
     // Member Functions
-
-        // Access
-
-            //- Return the fluctuation scale
-            const Type& fluctuationScale() const
-            {
-                return fluctuationScale_;
-            }
-
-            //- Return reference to the fluctuation scale to allow adjustment
-            Type& fluctuationScale()
-            {
-                return fluctuationScale_;
-            }
-
-            //- Return the reference field
-            const Field<Type>& referenceField() const
-            {
-                return referenceField_;
-            }
-
-            //- Return reference to the reference field to allow adjustment
-            Field<Type>& referenceField()
-            {
-                return referenceField_;
-            }
-
 
         // Mapping functions
 

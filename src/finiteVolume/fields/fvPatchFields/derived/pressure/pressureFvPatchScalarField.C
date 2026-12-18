@@ -39,7 +39,7 @@ Foam::pressureFvPatchScalarField::pressureFvPatchScalarField
 )
 :
     fixedValueFvPatchScalarField(p, iF, dict, false),
-    p_("p", dimensions::pressure, dict, p.size())
+    p_(iF.name(), "p", p, iF.dimensions(), dict)
 {
     if (dict.found("value"))
     {
@@ -57,25 +57,25 @@ Foam::pressureFvPatchScalarField::pressureFvPatchScalarField
 
 Foam::pressureFvPatchScalarField::pressureFvPatchScalarField
 (
-    const pressureFvPatchScalarField& ptf,
+    const pressureFvPatchScalarField& psf,
     const fvPatch& p,
     const DimensionedField<scalar, fvMesh>& iF,
     const fieldMapper& mapper
 )
 :
-    fixedValueFvPatchScalarField(ptf, p, iF, mapper),
-    p_(mapper(ptf.p_))
+    fixedValueFvPatchScalarField(psf, p, iF, mapper),
+    p_(psf.p_, p, mapper)
 {}
 
 
 Foam::pressureFvPatchScalarField::pressureFvPatchScalarField
 (
-    const pressureFvPatchScalarField& ptf,
+    const pressureFvPatchScalarField& psf,
     const DimensionedField<scalar, fvMesh>& iF
 )
 :
-    fixedValueFvPatchScalarField(ptf, iF),
-    p_(ptf.p_)
+    fixedValueFvPatchScalarField(psf, iF),
+    p_(psf.p_)
 {}
 
 
@@ -83,30 +83,26 @@ Foam::pressureFvPatchScalarField::pressureFvPatchScalarField
 
 void Foam::pressureFvPatchScalarField::map
 (
-    const fvPatchScalarField& ptf,
+    const fvPatchScalarField& psf,
     const fieldMapper& mapper
 )
 {
-    fixedValueFvPatchScalarField::map(ptf, mapper);
+    fixedValueFvPatchScalarField::map(psf, mapper);
 
-    const pressureFvPatchScalarField& tiptf =
-        refCast<const pressureFvPatchScalarField>(ptf);
+    const pressureFvPatchScalarField& tipsf =
+        refCast<const pressureFvPatchScalarField>(psf);
 
-    mapper(p_, tiptf.p_);
+    p_.map(tipsf.p_, mapper);
 }
 
 
 void Foam::pressureFvPatchScalarField::reset
 (
-    const fvPatchScalarField& ptf
+    const fvPatchScalarField& psf
 )
 {
-    fixedValueFvPatchScalarField::reset(ptf);
-
-    const pressureFvPatchScalarField& tiptf =
-        refCast<const pressureFvPatchScalarField>(ptf);
-
-    p_.reset(tiptf.p_);
+    fixedValueFvPatchScalarField::reset(psf);
+    p_.reset();
 }
 
 
@@ -117,6 +113,8 @@ void Foam::pressureFvPatchScalarField::updateCoeffs()
         return;
     }
 
+    p_.update();
+
     operator==(p_);
 
     fixedValueFvPatchScalarField::updateCoeffs();
@@ -126,7 +124,7 @@ void Foam::pressureFvPatchScalarField::updateCoeffs()
 void Foam::pressureFvPatchScalarField::write(Ostream& os) const
 {
     fvPatchScalarField::write(os);
-    writeEntry(os, "p", p_);
+    writeEntry(os, p_);
     writeEntry(os, "value", *this);
 }
 

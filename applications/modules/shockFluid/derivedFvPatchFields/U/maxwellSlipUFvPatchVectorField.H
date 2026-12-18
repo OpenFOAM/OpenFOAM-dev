@@ -37,7 +37,7 @@ SourceFiles
 #define maxwellSlipUFvPatchVectorField_H
 
 #include "mixedFixedValueSlipFvPatchFields.H"
-#include "Switch.H"
+#include "FunctionalDimensionedField.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -70,7 +70,7 @@ class maxwellSlipUFvPatchVectorField
         scalar accommodationCoeff_;
 
         // Wall velocity
-        vectorField Uwall_;
+        FunctionalDimensionedField<vector, fvPatch> Uwall_;
 
         // Include thermal creep term (default on)
         Switch thermalCreep_;

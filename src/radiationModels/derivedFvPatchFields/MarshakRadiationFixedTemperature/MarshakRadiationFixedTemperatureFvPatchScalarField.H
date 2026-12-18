@@ -29,12 +29,12 @@ Description
     incident radiation field (usually written as G)
 
     The radiation temperature field across the patch is supplied by the user
-    using the \c Trad entry.
+    using the \c Trad FunctionalDimensionedField entry.
 
 Usage
     \table
         Property     | Description                  | Required | Default value
-        Trad         | radiation temperature field  | yes      |
+        Trad         | radiation temperature FunctionalDimensionedField | yes |
     \endtable
 
     Example of the boundary condition specification:
@@ -61,6 +61,7 @@ SourceFiles
 
 #include "mixedFvPatchFields.H"
 #include "radiationCoupledBase.H"
+#include "FunctionalDimensionedField.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -80,7 +81,7 @@ class MarshakRadiationFixedTemperatureFvPatchScalarField
     // Private Data
 
         //- Radiation temperature field
-        scalarField Trad_;
+        FunctionalDimensionedField<scalar, fvPatch> Trad_;
 
 
 public:
@@ -140,22 +141,6 @@ public:
 
 
     // Member Functions
-
-        // Access
-
-            //- Return the radiation temperature
-            const scalarField& Trad() const
-            {
-                return Trad_;
-            }
-
-            //- Return reference to the radiation temperature to allow
-            //  adjustment
-            scalarField& Trad()
-            {
-                return Trad_;
-            }
-
 
         // Mapping functions
 

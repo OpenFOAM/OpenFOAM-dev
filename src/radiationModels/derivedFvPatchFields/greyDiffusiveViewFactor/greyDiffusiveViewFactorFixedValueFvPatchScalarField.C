@@ -40,7 +40,7 @@ greyDiffusiveViewFactorFixedValueFvPatchScalarField
 :
     fixedValueFvPatchScalarField(p, iF, dict, false),
     radiationCoupledBase(p, dict),
-    qro_("qro", dimensions::heatFluxDensity, dict, p.size())
+    qro_(iF.name(), "qro", p, dimensions::heatFluxDensity, dict)
 {
     if (dict.found("value"))
     {
@@ -59,39 +59,39 @@ greyDiffusiveViewFactorFixedValueFvPatchScalarField
 Foam::greyDiffusiveViewFactorFixedValueFvPatchScalarField::
 greyDiffusiveViewFactorFixedValueFvPatchScalarField
 (
-    const greyDiffusiveViewFactorFixedValueFvPatchScalarField& ptf,
+    const greyDiffusiveViewFactorFixedValueFvPatchScalarField& psf,
     const fvPatch& p,
     const DimensionedField<scalar, fvMesh>& iF,
     const fieldMapper& mapper
 )
 :
-    fixedValueFvPatchScalarField(ptf, p, iF, mapper),
+    fixedValueFvPatchScalarField(psf, p, iF, mapper),
     radiationCoupledBase
     (
         patch(),
-        ptf.emissivityMethod(),
-        ptf.emissivity_,
+        psf.emissivityMethod(),
+        psf.emissivity_,
         mapper
     ),
-    qro_(mapper(ptf.qro_))
+    qro_(psf.qro_, p, mapper)
 {}
 
 
 Foam::greyDiffusiveViewFactorFixedValueFvPatchScalarField::
 greyDiffusiveViewFactorFixedValueFvPatchScalarField
 (
-    const greyDiffusiveViewFactorFixedValueFvPatchScalarField& ptf,
+    const greyDiffusiveViewFactorFixedValueFvPatchScalarField& psf,
     const DimensionedField<scalar, fvMesh>& iF
 )
 :
-    fixedValueFvPatchScalarField(ptf, iF),
+    fixedValueFvPatchScalarField(psf, iF),
     radiationCoupledBase
     (
-        ptf.patch(),
-        ptf.emissivityMethod(),
-        ptf.emissivity_
+        psf.patch(),
+        psf.emissivityMethod(),
+        psf.emissivity_
     ),
-    qro_(ptf.qro_)
+    qro_(psf.qro_)
 {}
 
 
@@ -99,30 +99,27 @@ greyDiffusiveViewFactorFixedValueFvPatchScalarField
 
 void Foam::greyDiffusiveViewFactorFixedValueFvPatchScalarField::map
 (
-    const fvPatchScalarField& ptf,
+    const fvPatchScalarField& psf,
     const fieldMapper& mapper
 )
 {
-    fixedValueFvPatchScalarField::map(ptf, mapper);
-    radiationCoupledBase::map(ptf, mapper);
-    const greyDiffusiveViewFactorFixedValueFvPatchScalarField& mrptf =
-        refCast<const greyDiffusiveViewFactorFixedValueFvPatchScalarField>(ptf);
+    fixedValueFvPatchScalarField::map(psf, mapper);
+    radiationCoupledBase::map(psf, mapper);
+    const greyDiffusiveViewFactorFixedValueFvPatchScalarField& mrpsf =
+        refCast<const greyDiffusiveViewFactorFixedValueFvPatchScalarField>(psf);
 
-    mapper(qro_, mrptf.qro_);
+    qro_.map(mrpsf.qro_, mapper);
 }
 
 
 void Foam::greyDiffusiveViewFactorFixedValueFvPatchScalarField::reset
 (
-    const fvPatchScalarField& ptf
+    const fvPatchScalarField& psf
 )
 {
-    fixedValueFvPatchScalarField::reset(ptf);
-    radiationCoupledBase::reset(ptf);
-    const greyDiffusiveViewFactorFixedValueFvPatchScalarField& mrptf =
-        refCast<const greyDiffusiveViewFactorFixedValueFvPatchScalarField>(ptf);
-
-    qro_.reset(mrptf.qro_);
+    fixedValueFvPatchScalarField::reset(psf);
+    radiationCoupledBase::reset(psf);
+    qro_.reset();
 }
 
 
@@ -132,6 +129,8 @@ void Foam::greyDiffusiveViewFactorFixedValueFvPatchScalarField::updateCoeffs()
     {
         return;
     }
+
+    qro_.update();
 
     if (debug)
     {
@@ -159,7 +158,7 @@ void Foam::greyDiffusiveViewFactorFixedValueFvPatchScalarField::write
 {
     fixedValueFvPatchScalarField::write(os);
     radiationCoupledBase::write(os);
-    writeEntry(os, "qro", qro_);
+    writeEntry(os, qro_);
 }
 
 

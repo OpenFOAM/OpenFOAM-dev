@@ -98,7 +98,7 @@ updateCoeffs()
     const uniformDimensionedScalarField& hRef =
         db().template lookupObject<uniformDimensionedScalarField>("hRef");
 
-    const dimensionedScalar ghRef(- mag(g)*hRef);
+    const dimensionedScalar ghRef(-mag(g)*hRef);
 
     this->operator==
     (

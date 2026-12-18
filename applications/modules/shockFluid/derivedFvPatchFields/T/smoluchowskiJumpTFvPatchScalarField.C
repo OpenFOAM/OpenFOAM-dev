@@ -47,9 +47,9 @@ Foam::smoluchowskiJumpTFvPatchScalarField::smoluchowskiJumpTFvPatchScalarField
     CvName_(IOobject::groupName("Cv", IOobject::group(psiName_))),
     muName_(dict.lookupOrDefault<word>("mu", "mu")),
     accommodationCoeff_(dict.lookup<scalar>("accommodationCoeff", dimless)),
-    Twall_("Twall", dimensions::temperature, dict, p.size())
+    Twall_(iF.name(), "Twall", p, dimensions::temperature, dict)
 {
-    if (mag(accommodationCoeff_) < small || mag(accommodationCoeff_) > 2.0)
+    if (mag(accommodationCoeff_) < small || mag(accommodationCoeff_) > 2)
     {
         FatalIOErrorInFunction(dict)
             << "unphysical accommodationCoeff specified"
@@ -70,8 +70,8 @@ Foam::smoluchowskiJumpTFvPatchScalarField::smoluchowskiJumpTFvPatchScalarField
     }
 
     refValue() = *this;
-    refGrad() = 0.0;
-    valueFraction() = 0.0;
+    refGrad() = 0;
+    valueFraction() = 0;
 }
 
 
@@ -91,7 +91,7 @@ Foam::smoluchowskiJumpTFvPatchScalarField::smoluchowskiJumpTFvPatchScalarField
     CvName_(psf.CvName_),
     muName_(psf.muName_),
     accommodationCoeff_(psf.accommodationCoeff_),
-    Twall_(mapper(psf.Twall_))
+    Twall_(psf.Twall_, p, mapper)
 {}
 
 
@@ -126,7 +126,7 @@ void Foam::smoluchowskiJumpTFvPatchScalarField::map
     const smoluchowskiJumpTFvPatchScalarField& ptpsf =
         refCast<const smoluchowskiJumpTFvPatchScalarField>(psf);
 
-    mapper(Twall_, ptpsf.Twall_);
+    Twall_.map(ptpsf.Twall_, mapper);
 }
 
 
@@ -136,11 +136,7 @@ void Foam::smoluchowskiJumpTFvPatchScalarField::reset
 )
 {
     mixedFvPatchField<scalar>::reset(psf);
-
-    const smoluchowskiJumpTFvPatchScalarField& ptpsf =
-        refCast<const smoluchowskiJumpTFvPatchScalarField>(psf);
-
-    Twall_.reset(ptpsf.Twall_);
+    Twall_.reset();
 }
 
 
@@ -150,6 +146,8 @@ void Foam::smoluchowskiJumpTFvPatchScalarField::updateCoeffs()
     {
         return;
     }
+
+    Twall_.update();
 
     const fvPatchScalarField& pmu =
         patch().lookupPatchField<volScalarField, scalar>(muName_);
@@ -182,16 +180,16 @@ void Foam::smoluchowskiJumpTFvPatchScalarField::updateCoeffs()
     (
         pmu/prho
         *sqrt(ppsi*constant::mathematical::piByTwo)
-        *2.0*gamma/Pr.value()/(gamma + 1.0)
-        *(2.0 - accommodationCoeff_)/accommodationCoeff_
+        *2*gamma/Pr.value()/(gamma + 1)
+        *(2 - accommodationCoeff_)/accommodationCoeff_
     );
 
     const scalarField aCoeff(prho.snGrad() - prho/C2);
     const scalarField KEbyRho(0.5*magSqr(pU));
 
-    valueFraction() = (1.0/(1.0 + patch().deltaCoeffs()*C2));
+    valueFraction() = (1/(1 + patch().deltaCoeffs()*C2));
     refValue() = Twall_;
-    refGrad() = 0.0;
+    refGrad() = 0;
 
     mixedFvPatchScalarField::updateCoeffs();
 }
@@ -207,7 +205,7 @@ void Foam::smoluchowskiJumpTFvPatchScalarField::write(Ostream& os) const
     writeEntryIfDifferent<word>(os, "mu", "mu", muName_);
 
     writeEntry(os, "accommodationCoeff", accommodationCoeff_);
-    writeEntry(os, "Twall", Twall_);
+    writeEntry(os, Twall_);
     writeEntry(os, "value", *this);
 }
 

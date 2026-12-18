@@ -62,6 +62,7 @@ SourceFiles
 
 #include "radiationCoupledBase.H"
 #include "fixedValueFvPatchFields.H"
+#include "FunctionalDimensionedField.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -80,7 +81,7 @@ class greyDiffusiveViewFactorFixedValueFvPatchScalarField
     // Private Data
 
         //- External radiative heat flux
-        scalarField qro_;
+        FunctionalDimensionedField<scalar, fvPatch> qro_;
 
 
 public:
