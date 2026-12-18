@@ -32,28 +32,12 @@ Foam::tractionDisplacementFvPatchVectorField::
 tractionDisplacementFvPatchVectorField
 (
     const fvPatch& p,
-    const DimensionedField<vector, fvMesh>& iF
-)
-:
-    fixedGradientFvPatchVectorField(p, iF),
-    traction_(p.size(), Zero),
-    pressure_()
-{
-    vectorField::operator=(patchInternalField());
-    gradient() = Zero;
-}
-
-
-Foam::tractionDisplacementFvPatchVectorField::
-tractionDisplacementFvPatchVectorField
-(
-    const fvPatch& p,
     const DimensionedField<vector, fvMesh>& iF,
     const dictionary& dict
 )
 :
-    fixedGradientFvPatchVectorField(p, iF),
-    traction_("traction", dimensions::pressure, dict, p.size()),
+    tractionDisplacementBaseFvPatchVectorField(p, iF),
+    traction_(iF.name(), "traction", p, dimensions::pressure, dict),
     pressure_
     (
         Function1<scalar>::New
@@ -89,8 +73,8 @@ tractionDisplacementFvPatchVectorField
     const fieldMapper& mapper
 )
 :
-    fixedGradientFvPatchVectorField(tdpvf, p, iF, mapper),
-    traction_(mapper(tdpvf.traction_)),
+    tractionDisplacementBaseFvPatchVectorField(tdpvf, p, iF, mapper),
+    traction_(tdpvf.traction_, p, mapper),
     pressure_(tdpvf.pressure_, false)
 {}
 
@@ -102,7 +86,7 @@ tractionDisplacementFvPatchVectorField
     const DimensionedField<vector, fvMesh>& iF
 )
 :
-    fixedGradientFvPatchVectorField(tdpvf, iF),
+    tractionDisplacementBaseFvPatchVectorField(tdpvf, iF),
     traction_(tdpvf.traction_),
     pressure_(tdpvf.pressure_, false)
 {}
@@ -116,12 +100,12 @@ void Foam::tractionDisplacementFvPatchVectorField::map
     const fieldMapper& mapper
 )
 {
-    fixedGradientFvPatchVectorField::map(ptf, mapper);
+    tractionDisplacementBaseFvPatchVectorField::map(ptf, mapper);
 
     const tractionDisplacementFvPatchVectorField& dmptf =
         refCast<const tractionDisplacementFvPatchVectorField>(ptf);
 
-    mapper(traction_, dmptf.traction_);
+    traction_.map(dmptf.traction_, mapper);
 }
 
 
@@ -130,12 +114,8 @@ void Foam::tractionDisplacementFvPatchVectorField::reset
     const fvPatchVectorField& ptf
 )
 {
-    fixedGradientFvPatchVectorField::reset(ptf);
-
-    const tractionDisplacementFvPatchVectorField& dmptf =
-        refCast<const tractionDisplacementFvPatchVectorField>(ptf);
-
-    traction_.reset(dmptf.traction_);
+    tractionDisplacementBaseFvPatchVectorField::reset(ptf);
+    traction_.reset();
 }
 
 
@@ -146,14 +126,20 @@ void Foam::tractionDisplacementFvPatchVectorField::updateCoeffs()
         return;
     }
 
-    this->updateCoeffs(pressure_->value(time().value()));
+    traction_.update();
+
+    tractionDisplacementBaseFvPatchVectorField::updateCoeffs
+    (
+        pressure_->value(time().value()),
+        traction_.primitiveField()
+    );
 }
 
 
 void Foam::tractionDisplacementFvPatchVectorField::write(Ostream& os) const
 {
     fvPatchVectorField::write(os);
-    writeEntry(os, "traction", traction_);
+    writeEntry(os, traction_);
     writeEntry(os, time().userUnits(), dimensions::pressure, pressure_());
     writeEntry(os, "value", *this);
 }

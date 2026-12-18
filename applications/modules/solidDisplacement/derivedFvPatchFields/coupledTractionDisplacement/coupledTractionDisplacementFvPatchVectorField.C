@@ -38,7 +38,7 @@ coupledTractionDisplacementFvPatchVectorField
     const dictionary& dict
 )
 :
-    tractionDisplacementFvPatchVectorField(p, iF),
+    tractionDisplacementBaseFvPatchVectorField(p, iF),
     rhoFluid_(dict.lookupOrDefault<scalar>("rhoFluid", dimensions::density, 1))
 {}
 
@@ -52,7 +52,7 @@ coupledTractionDisplacementFvPatchVectorField
     const fieldMapper& mapper
 )
 :
-    tractionDisplacementFvPatchVectorField(tdpvf, p, iF, mapper),
+    tractionDisplacementBaseFvPatchVectorField(tdpvf, p, iF, mapper),
     rhoFluid_(tdpvf.rhoFluid_)
 {}
 
@@ -64,7 +64,7 @@ coupledTractionDisplacementFvPatchVectorField
     const DimensionedField<vector, fvMesh>& iF
 )
 :
-    tractionDisplacementFvPatchVectorField(tdpvf, iF),
+    tractionDisplacementBaseFvPatchVectorField(tdpvf, iF),
     rhoFluid_(tdpvf.rhoFluid_)
 {}
 
@@ -96,9 +96,10 @@ void Foam::coupledTractionDisplacementFvPatchVectorField::updateCoeffs()
         )
     );
 
-    tractionDisplacementFvPatchVectorField::updateCoeffs
+    tractionDisplacementBaseFvPatchVectorField::updateCoeffs
     (
-        rhoFluid_*pressure
+        rhoFluid_*pressure,
+        vector::zero
     );
 
     // Restore tag

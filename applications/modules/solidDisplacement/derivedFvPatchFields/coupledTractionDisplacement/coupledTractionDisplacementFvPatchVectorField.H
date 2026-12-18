@@ -42,7 +42,7 @@ SourceFiles
 #ifndef coupledTractionDisplacementFvPatchVectorField_H
 #define coupledTractionDisplacementFvPatchVectorField_H
 
-#include "tractionDisplacementFvPatchVectorField.H"
+#include "tractionDisplacementBaseFvPatchVectorField.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -55,7 +55,7 @@ namespace Foam
 
 class coupledTractionDisplacementFvPatchVectorField
 :
-    public tractionDisplacementFvPatchVectorField
+    public tractionDisplacementBaseFvPatchVectorField
 {
     // Private Data
 
@@ -127,7 +127,7 @@ public:
     // Member Operators
 
         //- Inherit assignment
-        using tractionDisplacementFvPatchVectorField::operator=;
+        using tractionDisplacementBaseFvPatchVectorField::operator=;
 };
 
 

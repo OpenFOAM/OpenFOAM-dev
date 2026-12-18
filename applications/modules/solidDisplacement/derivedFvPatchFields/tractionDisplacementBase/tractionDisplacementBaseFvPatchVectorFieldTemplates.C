@@ -23,15 +23,16 @@ License
 
 \*---------------------------------------------------------------------------*/
 
-#include "tractionDisplacementFvPatchVectorField.H"
+#include "tractionDisplacementBaseFvPatchVectorField.H"
 #include "solidDisplacementThermo.H"
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
-template<class Type>
-void Foam::tractionDisplacementFvPatchVectorField::updateCoeffs
+template<class Ptype, class Ttype>
+void Foam::tractionDisplacementBaseFvPatchVectorField::updateCoeffs
 (
-    const Type& pressure
+    const Ptype& pressure,
+    const Ttype& traction
 )
 {
     const label patchi = patch().index();
@@ -62,7 +63,7 @@ void Foam::tractionDisplacementFvPatchVectorField::updateCoeffs
 
         gradient() =
         (
-            traction_ - pressure*n
+            traction - pressure*n
           + D*fvPatchField<vector>::snGrad()
           - (n & (sigmaU + sigmaD))
         )/D;
@@ -71,7 +72,7 @@ void Foam::tractionDisplacementFvPatchVectorField::updateCoeffs
     {
         gradient() =
         (
-            traction_ - pressure*n
+            traction - pressure*n
           + D*fvPatchField<vector>::snGrad()
           - (n & sigmaD)
         )/D;

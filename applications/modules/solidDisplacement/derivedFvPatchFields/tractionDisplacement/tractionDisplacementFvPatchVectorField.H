@@ -36,7 +36,8 @@ SourceFiles
 #ifndef tractionDisplacementFvPatchVectorField_H
 #define tractionDisplacementFvPatchVectorField_H
 
-#include "fixedGradientFvPatchFields.H"
+#include "tractionDisplacementBaseFvPatchVectorField.H"
+#include "FunctionalDimensionedField.H"
 #include "Function1.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
@@ -50,28 +51,13 @@ namespace Foam
 
 class tractionDisplacementFvPatchVectorField
 :
-    public fixedGradientFvPatchVectorField
+    public tractionDisplacementBaseFvPatchVectorField
 {
     // Private Data
 
-        vectorField traction_;
+        FunctionalDimensionedField<vector, fvPatch> traction_;
 
         autoPtr<Function1<scalar>> pressure_;
-
-
-protected:
-
-        //- Update the coefficients associated with the patch field
-        //  for the given pressure
-        template<class Type>
-        void updateCoeffs(const Type& pressure);
-
-        //- Construct from patch and internal field
-        tractionDisplacementFvPatchVectorField
-        (
-            const fvPatch&,
-            const DimensionedField<vector, fvMesh>&
-        );
 
 
 public:
@@ -148,19 +134,13 @@ public:
     // Member Operators
 
         //- Inherit assignment
-        using fixedGradientFvPatchVectorField::operator=;
+        using tractionDisplacementBaseFvPatchVectorField::operator=;
 };
 
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 } // End namespace Foam
-
-// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
-
-#ifdef NoRepository
-    #include "tractionDisplacementFvPatchVectorFieldTemplates.C"
-#endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 

@@ -37,7 +37,7 @@ hydrostaticDisplacementFvPatchVectorField
     const dictionary& dict
 )
 :
-    tractionDisplacementFvPatchVectorField(p, iF),
+    tractionDisplacementBaseFvPatchVectorField(p, iF),
     rhoLiquid_(dict.lookup<scalar>("rhoLiquid", dimensions::density)),
     liquidSurfacePressure_
     (
@@ -59,7 +59,7 @@ hydrostaticDisplacementFvPatchVectorField
     const fieldMapper& mapper
 )
 :
-    tractionDisplacementFvPatchVectorField(tdpvf, p, iF, mapper),
+    tractionDisplacementBaseFvPatchVectorField(tdpvf, p, iF, mapper),
     rhoLiquid_(tdpvf.rhoLiquid_),
     liquidSurfacePressure_(tdpvf.liquidSurfacePressure_),
     liquidSurfacePoint_(tdpvf.liquidSurfacePoint_)
@@ -73,7 +73,7 @@ hydrostaticDisplacementFvPatchVectorField
     const DimensionedField<vector, fvMesh>& iF
 )
 :
-    tractionDisplacementFvPatchVectorField(tdpvf, iF),
+    tractionDisplacementBaseFvPatchVectorField(tdpvf, iF),
     rhoLiquid_(tdpvf.rhoLiquid_),
     liquidSurfacePressure_(tdpvf.liquidSurfacePressure_),
     liquidSurfacePoint_(tdpvf.liquidSurfacePoint_)
@@ -92,11 +92,12 @@ void Foam::hydrostaticDisplacementFvPatchVectorField::updateCoeffs()
     const uniformDimensionedVectorField& g =
         db().lookupObject<uniformDimensionedVectorField>("g");
 
-    tractionDisplacementFvPatchVectorField::updateCoeffs
+    tractionDisplacementBaseFvPatchVectorField::updateCoeffs
     (
         liquidSurfacePressure_
       + rhoLiquid_
-       *max(g.value() & (patch().Cf() - liquidSurfacePoint_), scalar(0))
+       *max(g.value() & (patch().Cf() - liquidSurfacePoint_), scalar(0)),
+        vector::zero
     );
 }
 
