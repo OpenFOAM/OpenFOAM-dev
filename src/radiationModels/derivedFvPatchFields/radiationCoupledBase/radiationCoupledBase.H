@@ -43,6 +43,7 @@ SourceFiles
 #include "NamedEnum.H"
 #include "fvPatch.H"
 #include "fieldMapper.H"
+#include "FunctionalDimensionedField.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -87,7 +88,8 @@ protected:
         const emissivityMethodType method_;
 
         //- Emissivity. Cached locally when looked up.
-        scalarField emissivity_;
+        mutable autoPtr<FunctionalDimensionedField<scalar, fvPatch>>
+            emissivity_;
 
 
 public:
@@ -98,28 +100,28 @@ public:
 
     // Constructors
 
-        //- Construct from patch, emissivity mode and emissivity
+        //- Construct from patch, internal field and dictionary
         radiationCoupledBase
         (
-            const fvPatch& patch,
-            const word& calculationMethod,
-            const scalarField& emissivity
+            const fvPatch&,
+            const DimensionedField<scalar, fvMesh>&,
+            const dictionary&
         );
 
-        //- Construct from patch, emissivity mode and emissivity and mapper
+        //- Construct by mapping given radiationCoupledBase onto a new patch
         radiationCoupledBase
         (
-            const fvPatch& patch,
-            const word& calculationMethod,
-            const scalarField& emissivity,
-            const fieldMapper& mapper
+            const radiationCoupledBase&,
+            const fvPatch&,
+            const DimensionedField<scalar, fvMesh>&,
+            const fieldMapper&
         );
 
-        //- Construct from patch and dictionary
+        //- Copy constructor setting internal field reference
         radiationCoupledBase
         (
-            const fvPatch& patch,
-            const dictionary& dict
+            const radiationCoupledBase&,
+            const DimensionedField<scalar, fvMesh>&
         );
 
 
@@ -130,12 +132,6 @@ public:
     // Member Functions
 
         // Access
-
-            //- Method to obtain emissivity
-            word emissivityMethod() const
-            {
-                return emissivityMethodTypeNames_[method_];
-            }
 
             //- Calculate corresponding emissivity field
             tmp<scalarField> emissivity() const;

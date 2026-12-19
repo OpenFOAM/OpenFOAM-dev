@@ -45,7 +45,7 @@ greyDiffusiveRadiationMixedFvPatchScalarField
 )
 :
     mixedFvPatchScalarField(p, iF, dict, false),
-    radiationCoupledBase(p, dict),
+    radiationCoupledBase(p, iF, dict),
     TName_(dict.lookupOrDefault<word>("T", "T"))
 {
     if (dict.found("refValue"))
@@ -81,39 +81,28 @@ greyDiffusiveRadiationMixedFvPatchScalarField
 Foam::greyDiffusiveRadiationMixedFvPatchScalarField::
 greyDiffusiveRadiationMixedFvPatchScalarField
 (
-    const greyDiffusiveRadiationMixedFvPatchScalarField& ptf,
+    const greyDiffusiveRadiationMixedFvPatchScalarField& psf,
     const fvPatch& p,
     const DimensionedField<scalar, fvMesh>& iF,
     const fieldMapper& mapper
 )
 :
-    mixedFvPatchScalarField(ptf, p, iF, mapper),
-    radiationCoupledBase
-    (
-        p,
-        ptf.emissivityMethod(),
-        ptf.emissivity_,
-        mapper
-    ),
-    TName_(ptf.TName_)
+    mixedFvPatchScalarField(psf, p, iF, mapper),
+    radiationCoupledBase(psf, p, iF, mapper),
+    TName_(psf.TName_)
 {}
 
 
 Foam::greyDiffusiveRadiationMixedFvPatchScalarField::
 greyDiffusiveRadiationMixedFvPatchScalarField
 (
-    const greyDiffusiveRadiationMixedFvPatchScalarField& ptf,
+    const greyDiffusiveRadiationMixedFvPatchScalarField& psf,
     const DimensionedField<scalar, fvMesh>& iF
 )
 :
-    mixedFvPatchScalarField(ptf, iF),
-    radiationCoupledBase
-    (
-        ptf.patch(),
-        ptf.emissivityMethod(),
-        ptf.emissivity_
-    ),
-    TName_(ptf.TName_)
+    mixedFvPatchScalarField(psf, iF),
+    radiationCoupledBase(psf, iF),
+    TName_(psf.TName_)
 {}
 
 
@@ -121,22 +110,22 @@ greyDiffusiveRadiationMixedFvPatchScalarField
 
 void Foam::greyDiffusiveRadiationMixedFvPatchScalarField::map
 (
-    const fvPatchScalarField& ptf,
+    const fvPatchScalarField& psf,
     const fieldMapper& mapper
 )
 {
-    mixedFvPatchScalarField::map(ptf, mapper);
-    radiationCoupledBase::map(ptf, mapper);
+    mixedFvPatchScalarField::map(psf, mapper);
+    radiationCoupledBase::map(psf, mapper);
 }
 
 
 void Foam::greyDiffusiveRadiationMixedFvPatchScalarField::reset
 (
-    const fvPatchScalarField& ptf
+    const fvPatchScalarField& psf
 )
 {
-    mixedFvPatchScalarField::reset(ptf);
-    radiationCoupledBase::reset(ptf);
+    mixedFvPatchScalarField::reset(psf);
+    radiationCoupledBase::reset(psf);
 }
 
 

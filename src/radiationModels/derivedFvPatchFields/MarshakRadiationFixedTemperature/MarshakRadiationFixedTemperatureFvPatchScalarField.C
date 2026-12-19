@@ -41,7 +41,7 @@ MarshakRadiationFixedTemperatureFvPatchScalarField
 )
 :
     mixedFvPatchScalarField(p, iF, dict, false),
-    radiationCoupledBase(p, dict),
+    radiationCoupledBase(p, iF, dict),
     Trad_(iF.name(), "Trad", p, dimensions::temperature, dict)
 {
     // refValue updated on each call to updateCoeffs()
@@ -68,13 +68,7 @@ MarshakRadiationFixedTemperatureFvPatchScalarField
 )
 :
     mixedFvPatchScalarField(psf, p, iF, mapper),
-    radiationCoupledBase
-    (
-        p,
-        psf.emissivityMethod(),
-        psf.emissivity_,
-        mapper
-    ),
+    radiationCoupledBase(psf, p, iF, mapper),
     Trad_(psf.Trad_, p, mapper)
 {}
 
@@ -87,12 +81,7 @@ MarshakRadiationFixedTemperatureFvPatchScalarField
 )
 :
     mixedFvPatchScalarField(psf, iF),
-    radiationCoupledBase
-    (
-        psf.patch(),
-        psf.emissivityMethod(),
-        psf.emissivity_
-    ),
+    radiationCoupledBase(psf, iF),
     Trad_(psf.Trad_)
 {}
 

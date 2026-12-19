@@ -139,22 +139,6 @@ public:
 
     // Member Functions
 
-        // Access
-
-            //- Return the temperature field name
-            const word& TName() const
-            {
-                return TName_;
-            }
-
-            //- Return reference to the temperature field name to allow
-            //  adjustment
-            word& TName()
-            {
-                return TName_;
-            }
-
-
         // Mapping functions
 
             //- Map the given fvPatchField onto this fvPatchField

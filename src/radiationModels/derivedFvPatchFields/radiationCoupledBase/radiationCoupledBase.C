@@ -24,12 +24,9 @@ License
 \*---------------------------------------------------------------------------*/
 
 #include "radiationCoupledBase.H"
-#include "volFields.H"
-#include "fieldMapper.H"
-#include "mappedFvPatchBaseBase.H"
-#include "radiationModel.H"
 #include "opaqueSolid.H"
 #include "absorptionEmissionModel.H"
+#include "mappedFvPatchBaseBase.H"
 
 // * * * * * * * * * * * * * Static Member Data  * * * * * * * * * * * * * * //
 
@@ -53,56 +50,69 @@ const Foam::NamedEnum
 
 Foam::radiationCoupledBase::radiationCoupledBase
 (
-    const fvPatch& patch,
-    const word& calculationType,
-    const scalarField& emissivity
-)
-:
-    patch_(patch),
-    method_(emissivityMethodTypeNames_[calculationType]),
-    emissivity_(emissivity)
-{}
-
-
-Foam::radiationCoupledBase::radiationCoupledBase
-(
-    const fvPatch& patch,
-    const word& calculationType,
-    const scalarField& emissivity,
-    const fieldMapper& mapper
-)
-:
-    patch_(patch),
-    method_(emissivityMethodTypeNames_[calculationType]),
-    emissivity_(mapper(emissivity))
-{}
-
-
-Foam::radiationCoupledBase::radiationCoupledBase
-(
-    const fvPatch& patch,
+    const fvPatch& p,
+    const DimensionedField<scalar, fvMesh>& iF,
     const dictionary& dict
 )
 :
-    patch_(patch),
-    method_(emissivityMethodTypeNames_.read(dict.lookup("emissivityMode")))
-{
-    switch (method_)
-    {
-        case SOLIDRADIATION:
-        {
-            emissivity_ = scalarField(patch_.size(), scalar(0));
-            break;
-        }
+    patch_(p),
+    method_(emissivityMethodTypeNames_.read(dict.lookup("emissivityMode"))),
+    emissivity_
+    (
+        method_ == LOOKUP
+      ? new FunctionalDimensionedField<scalar, fvPatch>
+        (
+            iF.name(),
+            "emissivity",
+            p,
+            dimless,
+            dict
+        )
+      : nullptr
+    )
+{}
 
-        case LOOKUP:
-        {
-            emissivity_ =
-                scalarField("emissivity", units::fraction, dict, patch_.size());
-            break;
-        }
-    }
-}
+
+Foam::radiationCoupledBase::radiationCoupledBase
+(
+    const radiationCoupledBase& rcb,
+    const fvPatch& p,
+    const DimensionedField<scalar, fvMesh>& iF,
+    const fieldMapper& mapper
+)
+:
+    patch_(p),
+    method_(rcb.method_),
+    emissivity_
+    (
+        rcb.emissivity_.valid()
+      ? new FunctionalDimensionedField<scalar, fvPatch>
+        (
+            rcb.emissivity_(),
+            p,
+            mapper
+        )
+      : nullptr
+    )
+{}
+
+
+Foam::radiationCoupledBase::radiationCoupledBase
+(
+    const radiationCoupledBase& rcb,
+    const DimensionedField<scalar, fvMesh>& iF
+)
+:
+    patch_(rcb.patch_),
+    method_(rcb.method_),
+    emissivity_
+    (
+        rcb.emissivity_.valid()
+      ? new FunctionalDimensionedField<scalar, fvPatch>(rcb.emissivity_())
+      : nullptr
+    )
+{}
+
 
 
 // * * * * * * * * * * * * * * * * Destructor    * * * * * * * * * * * * * * //
@@ -147,8 +157,10 @@ Foam::tmp<Foam::scalarField> Foam::radiationCoupledBase::emissivity() const
 
         case LOOKUP:
         {
+            emissivity_->update();
+
             // Return local value
-            return emissivity_;
+            return emissivity_();
         }
         break;
     }
@@ -163,10 +175,13 @@ void Foam::radiationCoupledBase::map
     const fieldMapper& mapper
 )
 {
-    const radiationCoupledBase& mrptf =
-        refCast<const radiationCoupledBase>(ptf);
+    if (emissivity_.valid())
+    {
+        const radiationCoupledBase& mrptf =
+            refCast<const radiationCoupledBase>(ptf);
 
-    mapper(emissivity_, mrptf.emissivity_);
+        emissivity_->map(mrptf.emissivity_, mapper);
+    }
 }
 
 
@@ -175,17 +190,21 @@ void Foam::radiationCoupledBase::reset
     const fvPatchScalarField& ptf
 )
 {
-    const radiationCoupledBase& mrptf =
-        refCast<const radiationCoupledBase>(ptf);
-
-    emissivity_.reset(mrptf.emissivity_);
+    if (emissivity_.valid())
+    {
+        emissivity_->reset();
+    }
 }
 
 
 void Foam::radiationCoupledBase::write(Ostream& os) const
 {
     writeEntry(os, "emissivityMode", emissivityMethodTypeNames_[method_]);
-    writeEntry(os, "emissivity", emissivity_);
+
+    if (emissivity_.valid())
+    {
+        writeEntry(os, emissivity_());
+    }
 }
 
 

@@ -39,7 +39,7 @@ greyDiffusiveViewFactorFixedValueFvPatchScalarField
 )
 :
     fixedValueFvPatchScalarField(p, iF, dict, false),
-    radiationCoupledBase(p, dict),
+    radiationCoupledBase(p, iF, dict),
     qro_(iF.name(), "qro", p, dimensions::heatFluxDensity, dict)
 {
     if (dict.found("value"))
@@ -66,13 +66,7 @@ greyDiffusiveViewFactorFixedValueFvPatchScalarField
 )
 :
     fixedValueFvPatchScalarField(psf, p, iF, mapper),
-    radiationCoupledBase
-    (
-        patch(),
-        psf.emissivityMethod(),
-        psf.emissivity_,
-        mapper
-    ),
+    radiationCoupledBase(psf, p, iF, mapper),
     qro_(psf.qro_, p, mapper)
 {}
 
@@ -85,12 +79,7 @@ greyDiffusiveViewFactorFixedValueFvPatchScalarField
 )
 :
     fixedValueFvPatchScalarField(psf, iF),
-    radiationCoupledBase
-    (
-        psf.patch(),
-        psf.emissivityMethod(),
-        psf.emissivity_
-    ),
+    radiationCoupledBase(psf, iF),
     qro_(psf.qro_)
 {}
 
