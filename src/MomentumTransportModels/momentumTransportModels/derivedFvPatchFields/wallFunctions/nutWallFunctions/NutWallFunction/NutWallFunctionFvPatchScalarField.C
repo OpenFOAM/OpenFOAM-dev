@@ -39,7 +39,7 @@ NutWallFunctionFvPatchScalarField
 )
 :
     nutWallFunctionFvPatchScalarField(p, iF, dict),
-    wallFunction_(dict, p.size())
+    wallFunction_(p, iF, dict)
 {}
 
 
@@ -54,7 +54,7 @@ NutWallFunctionFvPatchScalarField
 )
 :
     nutWallFunctionFvPatchScalarField(ptf, p, iF, mapper),
-    wallFunction_(ptf.wallFunction_, mapper)
+    wallFunction_(ptf.wallFunction_, p, iF, mapper)
 {}
 
 
@@ -67,7 +67,7 @@ NutWallFunctionFvPatchScalarField
 )
 :
     nutWallFunctionFvPatchScalarField(ptf, iF),
-    wallFunction_(ptf.wallFunction_)
+    wallFunction_(ptf.wallFunction_, iF)
 {}
 
 

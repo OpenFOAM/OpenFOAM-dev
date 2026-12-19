@@ -24,18 +24,19 @@ License
 \*---------------------------------------------------------------------------*/
 
 #include "roughWallFunction.H"
-#include "fieldMapper.H"
+#include "fvMesh.H"
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 Foam::roughWallFunction::roughWallFunction
 (
-    const dictionary& dict,
-    const label size
+    const fvPatch& p,
+    const DimensionedField<scalar, fvMesh>& iF,
+    const dictionary& dict
 )
 :
-    smoothWallFunction(dict, size),
-    r_("r", dimensions::length, dict, size),
+    smoothWallFunction(p, iF, dict),
+    r_(iF.name(), "r", p, dimensions::length, dict),
     R_(dict.lookupOrDefault<scalar>("R", dimless, 0)),
     r0Plus_(exp(kappa_*(C_ - B_)))
 {}
@@ -44,11 +45,26 @@ Foam::roughWallFunction::roughWallFunction
 Foam::roughWallFunction::roughWallFunction
 (
     const roughWallFunction& rwf,
+    const fvPatch& p,
+    const DimensionedField<scalar, fvMesh>& iF,
     const fieldMapper& mapper
 )
 :
-    smoothWallFunction(rwf),
-    r_(mapper(rwf.r_)),
+    smoothWallFunction(rwf, p, iF, mapper),
+    r_(rwf.r_, p, mapper),
+    R_(rwf.R_),
+    r0Plus_(rwf.r0Plus_)
+{}
+
+
+Foam::roughWallFunction::roughWallFunction
+(
+    const roughWallFunction& rwf,
+    const DimensionedField<scalar, fvMesh>& iF
+)
+:
+    smoothWallFunction(rwf, iF),
+    r_(rwf.r_),
     R_(rwf.R_),
     r0Plus_(rwf.r0Plus_)
 {}
@@ -56,19 +72,25 @@ Foam::roughWallFunction::roughWallFunction
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
+void Foam::roughWallFunction::update() const
+{
+    r_.update();
+}
+
+
 void Foam::roughWallFunction::map
 (
     const roughWallFunction& rwf,
     const fieldMapper& mapper
 )
 {
-    mapper(r_, rwf.r_);
+    r_.map(rwf.r_, mapper);
 }
 
 
 void Foam::roughWallFunction::reset(const roughWallFunction& rwf)
 {
-    r_.reset(rwf.r_);
+    r_.reset();
 }
 
 
@@ -76,7 +98,7 @@ void Foam::roughWallFunction::write(Ostream& os) const
 {
     smoothWallFunction::write(os);
     writeEntry(os, "R", R_);
-    writeEntry(os, "r", r_);
+    writeEntry(os, r_);
 }
 
 

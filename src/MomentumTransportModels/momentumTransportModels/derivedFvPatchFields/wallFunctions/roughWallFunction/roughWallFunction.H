@@ -44,7 +44,8 @@ SourceFiles
 #define roughWallFunction_H
 
 #include "smoothWallFunction.H"
-#include "primitiveFields.H"
+#include "fieldMapper.H"
+#include "FunctionalDimensionedField.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -65,7 +66,7 @@ protected:
     // Protected Data
 
         //- Roughness height
-        scalarField r_;
+        mutable FunctionalDimensionedField<scalar, fvPatch> r_;
 
         //- Roughness regularity coefficient
         scalar R_;
@@ -82,10 +83,31 @@ public:
     // Constructors
 
         //- Construct from dictionary
-        roughWallFunction(const dictionary&, const label size);
+        roughWallFunction
+        (
+            const fvPatch&,
+            const DimensionedField<scalar, fvMesh>&,
+            const dictionary&
+        );
 
         //- Construct by mapping given roughWallFunction
-        roughWallFunction(const roughWallFunction& rwf, const fieldMapper&);
+        roughWallFunction
+        (
+            const roughWallFunction&,
+            const fvPatch&,
+            const DimensionedField<scalar, fvMesh>&,
+            const fieldMapper&
+        );
+
+        //- Disallow copy without setting internal field reference
+        roughWallFunction(const roughWallFunction&) = delete;
+
+        //- Copy constructor setting internal field reference
+        roughWallFunction
+        (
+            const roughWallFunction&,
+            const DimensionedField<scalar, fvMesh>&
+        );
 
 
     // Member Functions
@@ -120,6 +142,9 @@ public:
             const scalar ry0,
             const label i
         ) const;
+
+        //- Update roughness height if time-varying
+        void update() const;
 
 
         // Mapping functions

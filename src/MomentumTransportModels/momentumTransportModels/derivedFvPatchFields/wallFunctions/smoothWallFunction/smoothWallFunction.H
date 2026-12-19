@@ -52,6 +52,8 @@ SourceFiles
 #define smoothWallFunction_H
 
 #include "dictionary.H"
+#include "fvPatch.H"
+#include "DimensionedField.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -95,10 +97,31 @@ public:
     // Constructors
 
         //- Construct from dictionary
-        smoothWallFunction(const dictionary&, const label size);
+        smoothWallFunction
+        (
+            const fvPatch&,
+            const DimensionedField<scalar, fvMesh>&,
+            const dictionary&
+        );
 
         //- Construct by mapping given smoothWallFunction
-        smoothWallFunction(const smoothWallFunction& rwf, const fieldMapper&);
+        smoothWallFunction
+        (
+            const smoothWallFunction&,
+            const fvPatch&,
+            const DimensionedField<scalar, fvMesh>&,
+            const fieldMapper&
+        );
+
+        //- Disallow copy without setting internal field reference
+        smoothWallFunction(const smoothWallFunction&) = delete;
+
+        //- Copy constructor setting internal field reference
+        smoothWallFunction
+        (
+            const smoothWallFunction&,
+            const DimensionedField<scalar, fvMesh>&
+        );
 
 
     // Member Functions
@@ -148,6 +171,10 @@ public:
             const scalar ry0,
             const label i
         ) const;
+
+        //- Dummy update
+        inline void update() const
+        {}
 
 
         // Mapping functions

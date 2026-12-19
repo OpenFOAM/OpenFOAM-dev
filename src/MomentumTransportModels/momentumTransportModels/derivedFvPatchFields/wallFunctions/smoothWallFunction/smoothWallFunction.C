@@ -53,8 +53,9 @@ Foam::scalar Foam::smoothWallFunction::calcyPlusLam
 
 Foam::smoothWallFunction::smoothWallFunction
 (
-    const dictionary& dict,
-    const label size
+    const fvPatch& p,
+    const DimensionedField<scalar, fvMesh>& iF,
+    const dictionary& dict
 )
 :
     kappa_(dict.lookupOrDefault<scalar>("kappa", dimless, 0.41)),
@@ -67,7 +68,22 @@ Foam::smoothWallFunction::smoothWallFunction
 Foam::smoothWallFunction::smoothWallFunction
 (
     const smoothWallFunction& swf,
+    const fvPatch& p,
+    const DimensionedField<scalar, fvMesh>& iF,
     const fieldMapper& mapper
+)
+:
+    kappa_(swf.kappa_),
+    B_(swf.B_),
+    E_(swf.E_),
+    yPlusLam_(swf.yPlusLam_)
+{}
+
+
+Foam::smoothWallFunction::smoothWallFunction
+(
+    const smoothWallFunction& swf,
+    const DimensionedField<scalar, fvMesh>& iF
 )
 :
     kappa_(swf.kappa_),

@@ -49,6 +49,8 @@ Foam::NutkWallFunctionFvPatchScalarField<WallFunction>::nut() const
     tmp<scalarField> tnutw(new scalarField(this->patch().size(), 0.0));
     scalarField& nutw = tnutw.ref();
 
+    this->wallFunction_.update();
+
     forAll(nutw, facei)
     {
         const label celli = this->patch().faceCells()[facei];

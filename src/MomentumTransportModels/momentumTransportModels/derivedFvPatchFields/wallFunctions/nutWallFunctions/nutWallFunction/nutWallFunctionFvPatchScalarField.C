@@ -119,11 +119,10 @@ Foam::nutWallFunctionFvPatchScalarField::nutw
     const label patchi
 )
 {
-    return
-        refCast<const nutWallFunctionFvPatchScalarField>
-        (
-            turbModel.nut()().boundaryField()[patchi]
-        );
+    return refCast<const nutWallFunctionFvPatchScalarField>
+    (
+        turbModel.nut()().boundaryField()[patchi]
+    );
 }
 
 
