@@ -2,7 +2,7 @@
   =========                 |
   \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
    \\    /   O peration     | Website:  https://openfoam.org
-    \\  /    A nd           | Copyright (C) 2012-2026 OpenFOAM Foundation
+    \\  /    A nd           | Copyright (C) 2026 OpenFOAM Foundation
      \\/     M anipulation  |
 -------------------------------------------------------------------------------
 License
@@ -22,65 +22,72 @@ License
     along with OpenFOAM.  If not, see <http://www.gnu.org/licenses/>.
 
 Class
-    Foam::uniformJumpFvPatchField
+    Foam::jumpFvPatchField
 
 Description
     This boundary condition provides a jump condition, using the \c cyclic
     condition as a base. The jump is specified as the difference between the
     neighbour patch and the owner patch value (i.e., neighbour minus owner).
-    The jump value is uniform across the patches, and can vary in time.
+    The jump DimensionedFieldFunction can vary in space across the patch and/or
+    time.
 
 Usage
     \table
         Property     | Description             | Required    | Default value
         patchType    | underlying patch type (should be \c cyclic) | yes |
-        jumpTable    | jump value              | yes         |
+        jump         | jump DimensionedFieldFunction | yes         |
     \endtable
 
-    Example of the boundary condition specification with a constant jump:
+    Example of the boundary condition specification with a
+    constant uniform jump:
     \verbatim
     <patchName>
     {
-        type            uniformJump;
+        type            jump;
         patchType       cyclic;
-        jumpTable       constant 10;
+        jump            uniform 10;
     }
     \endverbatim
 
-    Example of the boundary condition specification with a time-varying jump:
+    Example of the boundary condition specification with a
+    time-varying uniform jump:
     \verbatim
     <patchName>
     {
-        type            uniformJump;
+        type            jump;
         patchType       cyclic;
-        jumpTable
+        jump
         {
-            type            table;
-            values
-            (
-                (0 0)
-                (0.1 10)
-                (0.9 10)
-                (1 0)
-            );
+            type            timeFunction;
+
+            function
+            {
+                type            table;
+                values
+                (
+                    (0 0)
+                    (0.1 10)
+                    (0.9 10)
+                    (1 0)
+                );
+            }
         }
     }
     \endverbatim
 
 See also
     Foam::fixedJumpFvPatchField
-    Foam::Function1s
 
 SourceFiles
-    uniformJumpFvPatchField.C
+    jumpFvPatchField.C
 
 \*---------------------------------------------------------------------------*/
 
-#ifndef uniformJumpFvPatchField_H
-#define uniformJumpFvPatchField_H
+#ifndef jumpFvPatchField_H
+#define jumpFvPatchField_H
 
 #include "fixedJumpFvPatchField.H"
-#include "Function1.H"
+#include "UFunctionalDimensionedField.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -88,55 +95,53 @@ namespace Foam
 {
 
 /*---------------------------------------------------------------------------*\
-                   Class uniformJumpFvPatchField Declaration
+                   Class jumpFvPatchField Declaration
 \*---------------------------------------------------------------------------*/
 
 template<class Type>
-class uniformJumpFvPatchField
+class jumpFvPatchField
 :
     public fixedJumpFvPatchField<Type>
 {
-protected:
+    // Private data
 
-    // Protected data
-
-        //- The "jump" table
-        autoPtr<Function1<Type>> jumpTable_;
+        //- The jump function
+        autoPtr<UFunctionalDimensionedField<Type, fvPatch>> jump_;
 
 
 public:
 
     //- Runtime type information
-    TypeName("uniformJump");
+    TypeName("jump");
 
 
     // Constructors
 
         //- Construct from patch, internal field and dictionary
-        uniformJumpFvPatchField
+        jumpFvPatchField
         (
             const fvPatch&,
             const DimensionedField<Type, fvMesh>&,
             const dictionary&
         );
 
-        //- Construct by mapping given uniformJumpFvPatchField onto a
+        //- Construct by mapping given jumpFvPatchField onto a
         //  new patch
-        uniformJumpFvPatchField
+        jumpFvPatchField
         (
-            const uniformJumpFvPatchField<Type>&,
+            const jumpFvPatchField<Type>&,
             const fvPatch&,
             const DimensionedField<Type, fvMesh>&,
             const fieldMapper&
         );
 
         //- Disallow copy without setting internal field reference
-        uniformJumpFvPatchField(const uniformJumpFvPatchField<Type>&) = delete;
+        jumpFvPatchField(const jumpFvPatchField<Type>&) = delete;
 
         //- Copy constructor setting internal field reference
-        uniformJumpFvPatchField
+        jumpFvPatchField
         (
-            const uniformJumpFvPatchField<Type>&,
+            const jumpFvPatchField<Type>&,
             const DimensionedField<Type, fvMesh>&
         );
 
@@ -148,7 +153,7 @@ public:
         {
             return tmp<fvPatchField<Type>>
             (
-                new uniformJumpFvPatchField<Type>(*this, iF)
+                new jumpFvPatchField<Type>(*this, iF)
             );
         }
 
@@ -180,7 +185,7 @@ public:
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #ifdef NoRepository
-    #include "uniformJumpFvPatchField.C"
+    #include "jumpFvPatchField.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

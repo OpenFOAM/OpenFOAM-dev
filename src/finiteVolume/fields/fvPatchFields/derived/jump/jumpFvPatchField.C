@@ -2,7 +2,7 @@
   =========                 |
   \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
    \\    /   O peration     | Website:  https://openfoam.org
-    \\  /    A nd           | Copyright (C) 2012-2026 OpenFOAM Foundation
+    \\  /    A nd           | Copyright (C) 2026 OpenFOAM Foundation
      \\/     M anipulation  |
 -------------------------------------------------------------------------------
 License
@@ -23,12 +23,12 @@ License
 
 \*---------------------------------------------------------------------------*/
 
-#include "uniformJumpFvPatchField.H"
+#include "jumpFvPatchField.H"
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class Type>
-Foam::uniformJumpFvPatchField<Type>::uniformJumpFvPatchField
+Foam::jumpFvPatchField<Type>::jumpFvPatchField
 (
     const fvPatch& p,
     const DimensionedField<Type, fvMesh>& iF,
@@ -36,57 +36,74 @@ Foam::uniformJumpFvPatchField<Type>::uniformJumpFvPatchField
 )
 :
     fixedJumpFvPatchField<Type>(p, iF, dict, false),
-    jumpTable_()
+    jump_
+    (
+        this->cyclicPatch().owner()
+      ? new UFunctionalDimensionedField<Type, fvPatch>
+        (
+            iF.name(),
+            "jump",
+            p,
+            iF.dimensions(),
+            this->jumpRef(),
+            dict
+        )
+      : nullptr
+    )
 {
-    if (this->cyclicPatch().owner())
-    {
-        jumpTable_ =
-            Function1<Type>::New
-            (
-                "jumpTable",
-                time().userUnits(),
-                iF.dimensions(),
-                dict
-            );
-
-        this->jumpRef() =
-            Field<Type>(p.size(), jumpTable_->value(time().value()));
-    }
-
     this->evaluateNoUpdateCoeffs();
 }
 
 
 template<class Type>
-Foam::uniformJumpFvPatchField<Type>::uniformJumpFvPatchField
+Foam::jumpFvPatchField<Type>::jumpFvPatchField
 (
-    const uniformJumpFvPatchField<Type>& ptf,
+    const jumpFvPatchField<Type>& ptf,
     const fvPatch& p,
     const DimensionedField<Type, fvMesh>& iF,
     const fieldMapper& mapper
 )
 :
     fixedJumpFvPatchField<Type>(ptf, p, iF, mapper),
-    jumpTable_(ptf.jumpTable_, false)
+    jump_
+    (
+        this->cyclicPatch().owner()
+      ? new UFunctionalDimensionedField<Type, fvPatch>
+        (
+            ptf.jump_,
+            p,
+            this->jumpRef()
+        )
+      : nullptr
+    )
 {}
 
 
 template<class Type>
-Foam::uniformJumpFvPatchField<Type>::uniformJumpFvPatchField
+Foam::jumpFvPatchField<Type>::jumpFvPatchField
 (
-    const uniformJumpFvPatchField<Type>& ptf,
+    const jumpFvPatchField<Type>& ptf,
     const DimensionedField<Type, fvMesh>& iF
 )
 :
     fixedJumpFvPatchField<Type>(ptf, iF),
-    jumpTable_(ptf.jumpTable_, false)
+    jump_
+    (
+        this->cyclicPatch().owner()
+      ? new UFunctionalDimensionedField<Type, fvPatch>
+        (
+            ptf.jump_,
+            this->jumpRef()
+        )
+      : nullptr
+    )
 {}
 
 
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
 template<class Type>
-void Foam::uniformJumpFvPatchField<Type>::updateCoeffs()
+void Foam::jumpFvPatchField<Type>::updateCoeffs()
 {
     if (this->updated())
     {
@@ -95,7 +112,7 @@ void Foam::uniformJumpFvPatchField<Type>::updateCoeffs()
 
     if (this->cyclicPatch().owner())
     {
-        this->jumpRef() = jumpTable_->value(time().value());
+        jump_->update();
     }
 
     fixedJumpFvPatchField<Type>::updateCoeffs();
@@ -103,19 +120,13 @@ void Foam::uniformJumpFvPatchField<Type>::updateCoeffs()
 
 
 template<class Type>
-void Foam::uniformJumpFvPatchField<Type>::write(Ostream& os) const
+void Foam::jumpFvPatchField<Type>::write(Ostream& os) const
 {
     fvPatchField<Type>::write(os);
 
     if (this->cyclicPatch().owner())
     {
-        writeEntry
-        (
-            os,
-            time().userUnits(),
-            internalField().dimensions(),
-            jumpTable_()
-        );
+        writeEntry(os, jump_());
     }
 }
 
