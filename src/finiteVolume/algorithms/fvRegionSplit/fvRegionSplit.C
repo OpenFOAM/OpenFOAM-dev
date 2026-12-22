@@ -63,7 +63,11 @@ void Foam::fvRegionSplit::calcNonCompactRegionSplit
             const label own = mesh().owner()[internalFacei];
             const label nbr = mesh().neighbour()[internalFacei];
 
-            if ((isoField[own] < isoValue) != (isoField[nbr] < isoValue))
+            if
+            (
+                (isoField[own] < isoValue)
+             != (isoField[nbr] < isoValue)
+            )
             {
                 internalFaceData[internalFacei] = minData(-2);
             }
@@ -87,6 +91,7 @@ void Foam::fvRegionSplit::calcNonCompactRegionSplit
         }
         else
         {
+            const scalarField pif(pf.patchInternalField());
             tmp<scalarField> tpnf =
                 refCast<const coupledFvPatchScalarField>(pf)
                .patchNeighbourField();
@@ -94,7 +99,11 @@ void Foam::fvRegionSplit::calcNonCompactRegionSplit
 
             forAll(patchFaceData[patchi], patchFacei)
             {
-                if ((pf[patchFacei] < isoValue) != (pnf[patchFacei] < isoValue))
+                if
+                (
+                    (pif[patchFacei] < isoValue)
+                 != (pnf[patchFacei] < isoValue)
+                )
                 {
                     patchFaceData[patchi][patchFacei] = minData(-2);
                 }
