@@ -2,7 +2,7 @@
   =========                 |
   \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
    \\    /   O peration     | Website:  https://openfoam.org
-    \\  /    A nd           | Copyright (C) 2011-2023 OpenFOAM Foundation
+    \\  /    A nd           | Copyright (C) 2011-2026 OpenFOAM Foundation
      \\/     M anipulation  |
 -------------------------------------------------------------------------------
 License
@@ -182,7 +182,8 @@ namespace stringOps
     (
         const string& str,
         const string::size_type nLength = 80,
-        const string::size_type nIndent = 0
+        const string::size_type nIndent = 0,
+        const bool indentStart = true
     );
 
 

@@ -2,7 +2,7 @@
   =========                 |
   \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
    \\    /   O peration     | Website:  https://openfoam.org
-    \\  /    A nd           | Copyright (C) 2011-2024 OpenFOAM Foundation
+    \\  /    A nd           | Copyright (C) 2011-2026 OpenFOAM Foundation
      \\/     M anipulation  |
 -------------------------------------------------------------------------------
 License
@@ -963,7 +963,8 @@ Foam::string Foam::stringOps::breakIntoIndentedLines
 (
     const string& message,
     const string::size_type nLength,
-    const string::size_type nIndent
+    const string::size_type nIndent,
+    const bool indentStart
 )
 {
     const string indent(nIndent, token::SPACE);
@@ -1019,7 +1020,10 @@ Foam::string Foam::stringOps::breakIntoIndentedLines
         }
     }
 
-    return result;
+    return
+        nIndent && !indentStart
+      ? result(nIndent, result.size() - nIndent)
+      : result;
 }
 
 
