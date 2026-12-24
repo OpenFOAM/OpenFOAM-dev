@@ -22,7 +22,7 @@ startTime       0;
 
 stopAt          endTime;
 
-endTime         2;
+endTime         3;
 
 deltaT          1;
 

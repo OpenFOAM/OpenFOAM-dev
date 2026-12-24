@@ -27,14 +27,7 @@ momentumForce
 
         code
         #{
-            if (x <= 2)
-            {
-                return vector(2000*pow(10, (x - 7)), 0, 0);
-            }
-            else
-            {
-                return vector(10*pow(10, (x - 7)/2), 0, 0);
-            }
+            return (x <= 3 ? 6 : 2.5)*vector(pow(10, (x - 8)/2), 0, 0);
         #};
     }
 

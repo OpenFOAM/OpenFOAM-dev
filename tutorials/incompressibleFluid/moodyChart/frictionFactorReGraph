@@ -3,7 +3,7 @@
 # =========                 |
 # \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
 #  \\    /   O peration     | Website:  https://openfoam.org
-#   \\  /    A nd           | Copyright (C) 2024-2025 OpenFOAM Foundation
+#   \\  /    A nd           | Copyright (C) 2024-2026 OpenFOAM Foundation
 #    \\/     M anipulation  |
 #------------------------------------------------------------------------------
 # License
@@ -56,18 +56,30 @@ lineFmt='lt 1 lw 1.5'
 colLam='lc rgb "dark-spring-green"'
 colTurb='lc rgb "dark-magenta"'
 
-# For rough wall-function set Ks = 4.6e-5
+lookupOrDefault () {
+    _file="$1"
+    _entry="$2"
+    _default="$3"
+
+    ! foamDictionary "$_file" -entry "$_entry" > /dev/null 2>&1 && \
+        echo "$_default" && return 0;
+
+    # Must expand the dictionary in case the same entry appears twice
+    foamDictionary "$_file" -entry "$_entry" -value -expand | awk '{print $NF}'
+}
 
 # Plotting
 gnuplot<<EOF
     $(format)
-    Ks = 0
+    r = $(lookupOrDefault 0/nut boundaryField/wall/r 0.0)
     D = 0.1
-    f(x) = x > 2000 ? 1/(-1.8*log10((Ks/D/3.7)**1.11+(6.9/x)))**2 : 0
+    f(x) = x > 2000 ? 1/(-1.8*log10((r/D/3.7)**1.11+(6.9/x)))**2 : 0
     g(x) = x < 2000 ? 64/x : 0
     set output 'moodyChart.png'
-    plot 'postProcessing/0/frictionFactor/data' u 2:3 t 'Laminar CFD' $ptFmt $colLam, \
-         'postProcessing/2/frictionFactor/data' u 2:3 t 'RAS CFD' $ptFmt $colTurb, \
-          g(x) t 'Laminar (64/x)' $lineFmt $colLam, \
-          f(x) t 'Turbulent (Haaland)' $lineFmt $colTurb
+    plot 'postProcessing/0/frictionFactor/data' u 2:3  $ptFmt $colLam \
+         title 'Laminar CFD', \
+         'postProcessing/3/frictionFactor/data' u 2:3  $ptFmt $colTurb \
+         title 'RAS CFD', \
+         g(x) $lineFmt $colLam title 'Laminar (64/Re)', \
+         f(x) $lineFmt $colTurb title 'Turbulent, irregular roughness'
 EOF

@@ -8,16 +8,16 @@ cd "${0%/*}" || exit 1
 
 runApplication blockMesh
 
-echo "Running laminar for Re < 2000 until t = 2"
+echo "Running laminar for Re < 2000 until t = 3"
 runApplication foamRun
 
 if ! isTest "$@"
 then
-    echo "Running RAS for Re > 2000 from t = 2"
-    runApplication foamDictionary -set "endTime=10" system/controlDict
+    echo "Running RAS for Re > 2000 from t = 3"
+    runApplication foamDictionary -set "endTime=12" system/controlDict
     runApplication -a foamDictionary -set "simulationType=RAS" \
                    constant/momentumTransport
-    cp 0/k 0/omega 0/epsilon 0/nut 2
+    cp 0/k 0/omega 0/epsilon 0/nut 3
 
     runApplication -a foamRun
 

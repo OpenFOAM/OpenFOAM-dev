@@ -7,6 +7,7 @@
 -------------------------------------------------------------------------------
 Description
     Calculates the Reynolds number and friction factor for pipe flow
+    Additionally prints the equivalent gradP
 
 \*---------------------------------------------------------------------------*/
 
@@ -38,6 +39,7 @@ codeOptions
 codeData
 #{
     autoPtr<OFstream> file;
+    autoPtr<labelList> cw;
 #};
 
 codeRead
@@ -53,10 +55,14 @@ codeRead
     mkDir(dir);
     file = new OFstream(dir/"data");
 
-    file()<< "#time" << tab
-          << "Re" << tab
-          << "fDarcy"<< tab
-          << endl;
+    // character widths for cols 1-3 of the output file
+    cw = new labelList{7, 12, 15};
+
+    file()<< setf(ios_base::left)
+          << setw(cw()[0]) << "#time"
+          << setw(cw()[1]) << "Re"
+          << setw(cw()[2]) << "fDarcy"
+          << "gradP" << endl;
 #};
 
 codeWrite
@@ -83,8 +89,9 @@ codeWrite
     const scalar Re = Umean*$diameter /$nu;
     const scalar fDarcy = gradP*$diameter /(0.5*sqr(Umean));
 
-    file()<< mesh().time().userTimeValue() << tab
-          << Re << tab
-          << fDarcy << tab
-          << endl;
+    file()<< setf(ios_base::left)
+          << setw(cw()[0]) << mesh().time().userTimeValue()
+          << setw(cw()[1]) << Re
+          << setw(cw()[2]) << fDarcy
+          << gradP << endl;
 #};
