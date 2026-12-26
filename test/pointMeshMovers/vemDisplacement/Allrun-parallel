@@ -1,0 +1,9 @@
+#!/bin/sh
+set -eu
+: "${WM_PROJECT_USER_DIR:?Source OpenFOAM-dev/etc/bashrc first}"
+scripts=$(cd "$(dirname "$0")" && pwd)
+export PYTHONDONTWRITEBYTECODE=1
+export FOAM_FILEHANDLER=uncollated
+mkdir -p "$WM_PROJECT_USER_DIR/run"
+cd "$WM_PROJECT_USER_DIR/run"
+python3 -u "$scripts/parallel.py"
