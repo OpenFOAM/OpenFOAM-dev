@@ -24,19 +24,24 @@ boundaryField
 
     inlet
     {
-        type            uniformTotalPressure;
+        type            totalPressure;
         p0
         {
-            type            table;
-            format          csv;
-            file            "constant/expData/pInlet";
-            nHeaderLine     2;          // Number of header lines
-            units           ([CAD] [bar]);
-            columns         (0 1);      // Column indices
-            separator       " ";        // Optional (defaults to ",")
-            mergeSeparators yes;        // Merge multiple separators
-            outOfBounds     repeat;     // For multi-cycle simulations, use repeat
-            interpolationScheme linear;
+            type  timeFunction;
+
+            function
+            {
+                type table;
+                format          csv;
+                file            "constant/expData/pInlet";
+                nHeaderLine     2;          // Number of header lines
+                units           ([CAD] [bar]);
+                columns         (0 1);      // Column indices
+                separator       " ";        // Optional (defaults to ",")
+                mergeSeparators yes;        // Merge multiple separators
+                outOfBounds     repeat;     // For multi-cycle simulations, use repeat
+                interpolationScheme linear;
+            }
         }
         value           $internalField;
         psi             psi;
@@ -44,21 +49,26 @@ boundaryField
 
     outlet
     {
-        type            uniformTotalPressure;
+        type            totalPressure;
         p0
         {
-            type            table;
-            units           ([CAD] [bar]);
-            values
-            (
-                (0      1.0)
-                (100    1.0)
-                (240    1.7)
-                (380    1.0)
-                (720    1.0)
-            );
-            outOfBounds     repeat;     // For multi-cycle simulations, use repeat
-            interpolationScheme linear;
+            type  timeFunction;
+
+            function
+            {
+                type table;
+                units           ([CAD] [bar]);
+                values
+                (
+                    (0      1.0)
+                    (100    1.0)
+                    (240    1.7)
+                    (380    1.0)
+                    (720    1.0)
+                );
+                outOfBounds     repeat;     // For multi-cycle simulations, use repeat
+                interpolationScheme linear;
+            }
         }
         value           $internalField;
         psi             psi;

@@ -28,6 +28,7 @@ License
 #include "fieldTypes.H"
 #include "addToRunTimeSelectionTable.H"
 
+#include "UniformFunction_DimensionedFieldFunction.H"
 #include "TimeFunction_DimensionedFieldFunction.H"
 #include "Zonal_DimensionedFieldFunction.H"
 
@@ -36,9 +37,10 @@ License
 #define makeDimensionedSurfaceFieldFunctions(Type, nullArg)                    \
                                                                                \
     typedef DimensionedField<Type, surfaceMesh, Field> Type##SurfaceMesh;      \
-    defineDimensionedFieldFunction( Type##SurfaceMesh);                        \
+    defineDimensionedFieldFunction(Type##SurfaceMesh);                         \
     namespace DimensionedFieldFunctions                                        \
     {                                                                          \
+        addDimensionedFieldFunction(UniformFunction, Type##SurfaceMesh);       \
         addDimensionedFieldFunction(TimeFunction, Type##SurfaceMesh);          \
         addDimensionedFieldFunction(Zonal, Type##SurfaceMesh);                 \
     }
@@ -46,7 +48,10 @@ License
 namespace Foam
 {
     FOR_ALL_FIELD_TYPES(makeDimensionedSurfaceFieldFunctions);
-    makeDimensionedSurfaceFieldFunctions(label, );
+    // makeDimensionedSurfaceFieldFunctions(label, );
+
+    typedef DimensionedField<label, surfaceMesh, Field> labelSurfaceMesh;
+    defineDimensionedFieldFunction(labelSurfaceMesh);
 }
 
 // ************************************************************************* //

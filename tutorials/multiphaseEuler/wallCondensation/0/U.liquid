@@ -24,19 +24,25 @@ boundaryField
 
     inlet
     {
-        type            uniformFixedValue;
-        uniformValue
+        type            fixedValue;
+
+        fixedValue
         {
-            type table;
-            values
-            (
-                (0 (0 0 1.75))
-                (2 (0 0 2.08))
-                (3 (0 0 2.57))
-                (4 (0 0 3.06))
-                (5 (0 0 3.53))
-            );
-            interpolationScheme step;
+            type  timeFunction;
+
+            function
+            {
+                type table;
+                values
+                (
+                    (0 (0 0 1.75))
+                    (2 (0 0 2.08))
+                    (3 (0 0 2.57))
+                    (4 (0 0 3.06))
+                    (5 (0 0 3.53))
+                );
+                interpolationScheme step;
+            }
         }
     }
     outlet

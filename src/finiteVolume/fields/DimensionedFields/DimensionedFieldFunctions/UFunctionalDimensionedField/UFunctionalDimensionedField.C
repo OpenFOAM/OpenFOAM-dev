@@ -57,15 +57,11 @@ Foam::UFunctionalDimensionedField<Type, GeoMesh>::UFunctionalDimensionedField
     funcName_(funcName),
     funcPtr_
     (
-        dict.isDict(funcName)
-      ? DimensionedFieldFunction<DimensionedField<Type, GeoMesh>>::New
+        DimensionedFieldFunction<DimensionedField<Type, GeoMesh>>::New
         (
-            dict.subDict(funcName),
+            funcName,
+            dict,
             *this
-        )
-      : autoPtr<DimensionedFieldFunction<DimensionedField<Type, GeoMesh>>>
-        (
-            nullptr
         )
     )
 {
@@ -114,10 +110,11 @@ Foam::UFunctionalDimensionedField<Type, GeoMesh>::UFunctionalDimensionedField
     funcName_(funcName),
     funcPtr_
     (
-        dict.isDict(funcName)
+        dict.found(funcName)
       ? DimensionedFieldFunction<DimensionedField<Type, GeoMesh>>::New
         (
-            dict.subDict(funcName),
+            funcName,
+            dict,
             *this
         )
       : autoPtr<DimensionedFieldFunction<DimensionedField<Type, GeoMesh>>>
@@ -265,7 +262,7 @@ void Foam::writeEntry
     }
     else
     {
-        writeEntry(os, udff.funcName_, udff.field_);
+        // writeEntry(os, udff.funcName_, udff.field_);
     }
 }
 

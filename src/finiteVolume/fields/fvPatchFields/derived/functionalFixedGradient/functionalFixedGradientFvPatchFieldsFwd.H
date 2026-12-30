@@ -23,8 +23,8 @@ License
 
 \*---------------------------------------------------------------------------*/
 
-#ifndef uniformInletOutletFvPatchFieldsFwd_H
-#define uniformInletOutletFvPatchFieldsFwd_H
+#ifndef functionalFixedGradientFvPatchFieldsFwd_H
+#define functionalFixedGradientFvPatchFieldsFwd_H
 
 #include "fieldTypes.H"
 
@@ -35,9 +35,9 @@ namespace Foam
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-template<class Type> class uniformInletOutletFvPatchField;
+template<class Type> class functionalFixedGradientFvPatchField;
 
-makePatchTypeFieldTypedefs(uniformInletOutlet);
+makePatchTypeFieldTypedefs(functionalFixedGradient);
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 

@@ -37,8 +37,8 @@ boundaryField
 
     left
     {
-        type            uniformFixedValue;
-        uniformValue    constant (1 0 0);
+        type            fixedValue;
+        fixedValue      uniform (1 0 0);
     }
 
     cylinder

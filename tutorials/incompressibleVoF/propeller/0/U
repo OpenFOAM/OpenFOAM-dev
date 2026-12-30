@@ -24,13 +24,18 @@ boundaryField
 
     inlet
     {
-        type            uniformFixedValue;
-        uniformValue    table
-        (
-            (0     (0 0 0))
-            (0.01  (0 -15 0))
-            (100   (0 -15 0))
-        );
+        type            fixedValue;
+        fixedValue
+        {
+            type    timeFunction;
+
+            function table
+            (
+                (0     (0 0 0))
+                (0.01  (0 -15 0))
+                (100   (0 -15 0))
+            );
+        }
         value           $internalField;
     }
 

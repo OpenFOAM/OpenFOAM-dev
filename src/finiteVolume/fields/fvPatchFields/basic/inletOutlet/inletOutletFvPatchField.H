@@ -22,45 +22,26 @@ License
     along with OpenFOAM.  If not, see <http://www.gnu.org/licenses/>.
 
 Class
-    Foam::uniformFixedValueFvPatchField
+    Foam::inletOutletFvPatchField
 
 Description
-    This boundary condition provides a uniform fixed value condition.
-
-Usage
-    \table
-        Property     | Description             | Required    | Default value
-        uniformValue | uniform value           | yes         |
-    \endtable
-
-    Example of the boundary condition specification:
-    \verbatim
-    <patchName>
-    {
-        type            uniformFixedValue;
-        uniformValue    constant 0.2;
-    }
-    \endverbatim
-
-    Note:
-        The uniformValue entry is a Function1 type, able to describe time
-        varying functions.  The example above gives the usage for supplying a
-        constant value.
+    Base class for outflow conditions with specified inflow for the case of
+    return flow.
 
 See also
-    Foam::Function1s
-    Foam::fixedValueFvPatchField
+    Foam::mixedFvPatchField
+    Foam::zeroGradientFvPatchField
+    Foam::outletInletFvPatchField
 
 SourceFiles
-    uniformFixedValueFvPatchField.C
+    inletOutletFvPatchField.C
 
 \*---------------------------------------------------------------------------*/
 
-#ifndef uniformFixedValueFvPatchField_H
-#define uniformFixedValueFvPatchField_H
+#ifndef inletOutletFvPatchField_H
+#define inletOutletFvPatchField_H
 
-#include "fixedValueFvPatchFields.H"
-#include "Function1.H"
+#include "mixedFvPatchField.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -68,55 +49,64 @@ namespace Foam
 {
 
 /*---------------------------------------------------------------------------*\
-                Class uniformFixedValueFvPatchField Declaration
+                   Class inletOutletFvPatchField Declaration
 \*---------------------------------------------------------------------------*/
 
 template<class Type>
-class uniformFixedValueFvPatchField
+class inletOutletFvPatchField
 :
-    public fixedValueFvPatchField<Type>
+    public mixedFvPatchField<Type>
 {
-    // Private Data
 
-        autoPtr<Function1<Type>> uniformValue_;
+protected:
+
+    // Protected data
+
+        //- Name of flux field
+        word phiName_;
 
 
 public:
 
     //- Runtime type information
-    TypeName("uniformFixedValue");
+    TypeName("inletOutlet");
 
 
     // Constructors
 
-        //- Construct from patch, internal field and dictionary
-        uniformFixedValueFvPatchField
+        //- Construct from patch and internal field
+        inletOutletFvPatchField
         (
             const fvPatch&,
-            const DimensionedField<Type, fvMesh>&,
-            const dictionary&
+            const DimensionedField<Type, fvMesh>&
         );
 
-        //- Construct by mapping given uniformFixedValueFvPatchField
-        //  onto a new patch
-        uniformFixedValueFvPatchField
+        //- Construct from patch, internal field and dictionary
+        inletOutletFvPatchField
         (
-            const uniformFixedValueFvPatchField<Type>&,
             const fvPatch&,
             const DimensionedField<Type, fvMesh>&,
-            const fieldMapper&
+            const dictionary&,
+            const bool valuesRequired=true
+        );
+
+        //- Construct by mapping given inletOutletFvPatchField onto a new patch
+        inletOutletFvPatchField
+        (
+            const inletOutletFvPatchField<Type>&,
+            const fvPatch&,
+            const DimensionedField<Type, fvMesh>&,
+            const fieldMapper&,
+            const bool mappingRequired=true
         );
 
         //- Disallow copy without setting internal field reference
-        uniformFixedValueFvPatchField
-        (
-            const uniformFixedValueFvPatchField<Type>&
-        ) = delete;
+        inletOutletFvPatchField(const inletOutletFvPatchField<Type>&) = delete;
 
         //- Copy constructor setting internal field reference
-        uniformFixedValueFvPatchField
+        inletOutletFvPatchField
         (
-            const uniformFixedValueFvPatchField<Type>&,
+            const inletOutletFvPatchField<Type>&,
             const DimensionedField<Type, fvMesh>&
         );
 
@@ -128,29 +118,27 @@ public:
         {
             return tmp<fvPatchField<Type>>
             (
-                new uniformFixedValueFvPatchField<Type>(*this, iF)
+                new inletOutletFvPatchField<Type>(*this, iF)
             );
         }
 
 
     // Member Functions
 
-        using fvPatchField<Type>::time;
         using fvPatchField<Type>::patch;
-        using fvPatchField<Type>::internalField;
 
 
-        // Mapping functions
+        // Attributes
 
-            //- Map the given fvPatchField onto this fvPatchField
-            virtual void map(const fvPatchField<Type>&, const fieldMapper&);
+            //- Return true: this patch field is altered by assignment
+            virtual bool assignable() const
+            {
+                return true;
+            }
 
 
-        // Evaluation functions
-
-            //- Update the coefficients associated with the patch field
-            virtual void updateCoeffs();
-
+        //- Update the coefficients associated with the patch field
+        virtual void updateCoeffs();
 
         //- Write
         virtual void write(Ostream&) const;
@@ -158,8 +146,11 @@ public:
 
     // Member Operators
 
+        //- Virtual assign to an expression
+        virtual void operator=(const expression::Assignment<Field<Type>>&);
+
         //- Inherit assignment
-        using fixedValueFvPatchField<Type>::operator=;
+        using mixedFvPatchField<Type>::operator=;
 };
 
 
@@ -170,7 +161,7 @@ public:
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #ifdef NoRepository
-    #include "uniformFixedValueFvPatchField.C"
+    #include "inletOutletFvPatchField.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

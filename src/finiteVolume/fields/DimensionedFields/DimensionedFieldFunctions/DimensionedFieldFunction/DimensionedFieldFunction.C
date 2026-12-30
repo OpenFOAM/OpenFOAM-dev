@@ -25,6 +25,7 @@ License
 
 #include "DimensionedFieldFunction.H"
 #include "DimensionedField.H"
+#include "UniformFunction_DimensionedFieldFunction.H"
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
@@ -86,7 +87,85 @@ Foam::DimensionedFieldFunction<DimensionedFieldType>::New
 }
 
 
+template<class DimensionedFieldType>
+Foam::autoPtr<Foam::DimensionedFieldFunction<DimensionedFieldType>>
+Foam::DimensionedFieldFunction<DimensionedFieldType>::New
+(
+    const word& funcName,
+    const dictionary& dict,
+    DimensionedFieldType& field
+)
+{
+    if (dict.isDict(funcName))
+    {
+       return New(dict.subDict(funcName), field);
+    }
+    else
+    {
+        if (!dict.found(funcName) && !dict.found("value"))
+        {
+            FatalIOErrorInFunction(dict)
+                << "Neither '" << funcName
+                << "' nor backwards compatibility 'value' entry found"
+                << exit(FatalIOError);
+        }
+
+        // Find the entry
+        Istream& is
+        (
+            dict.found(funcName)
+          ? dict.lookup(funcName)
+          : dict.lookup("value")
+        );
+
+        // Peek at the first token
+        token firstToken(is);
+
+        if
+        (
+            firstToken.isWord()
+         && firstToken.wordToken()
+         == DimensionedFieldFunctions::UniformFunction
+            <DimensionedFieldType>::typeName
+        )
+        {
+            return autoPtr<DimensionedFieldFunction<DimensionedFieldType>>
+            (
+                new DimensionedFieldFunctions::UniformFunction
+                <
+                    DimensionedFieldType
+                >(dict, is, field)
+            );
+        }
+        else
+        {
+            return autoPtr<DimensionedFieldFunction<DimensionedFieldType>>
+            (
+                nullptr
+            );
+        }
+    }
+}
+
+
 // * * * * * * * * * * * * * * * IOstream Functions  * * * * * * * * * * * * //
+
+template<class DimensionedFieldType>
+void Foam::DimensionedFieldFunction<DimensionedFieldType>::write
+(
+    Ostream& os,
+    const word& key
+) const
+{
+    writeKeyword(os, key)
+        << nl << indent << token::BEGIN_BLOCK << nl << incrIndent;
+
+    writeEntry(os, "type", type());
+    write(os);
+
+    os  << decrIndent << indent << token::END_BLOCK << endl;
+}
+
 
 template<class DimensionedFieldType>
 void Foam::writeEntry
@@ -96,13 +175,7 @@ void Foam::writeEntry
     const DimensionedFieldFunction<DimensionedFieldType>& f
 )
 {
-    writeKeyword(os, key)
-        << nl << indent << token::BEGIN_BLOCK << nl << incrIndent;
-
-    writeEntry(os, "type", f.type());
-    f.write(os);
-
-    os  << decrIndent << indent << token::END_BLOCK << endl;
+    f.write(os, key);
 }
 
 

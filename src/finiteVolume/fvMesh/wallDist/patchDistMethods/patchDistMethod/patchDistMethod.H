@@ -39,7 +39,7 @@ SourceFiles
 #include "HashSet.H"
 #include "volFieldsFwd.H"
 #include "polyTopoChangeMap.H"
-#include "fixedValueFvPatchFields.H"
+#include "calculatedFixedValueFvPatchFields.H"
 #include "zeroGradientFvPatchFields.H"
 #include "runTimeSelectionTables.H"
 
@@ -120,7 +120,8 @@ public:
     // Static Functions
 
         //- Return the patch types for y and n
-        //  These are fixedValue for the set provided otherwise zero-gradient
+        //  These are calculatedFixedValue for the set provided
+        //  otherwise zero-gradient
         template<class Type>
         static wordList patchTypes
         (

@@ -51,9 +51,6 @@ pressureInletOutletVelocityFvPatchVectorField
     ),
     phiName_(dict.lookupOrDefault<word>("phi", "phi"))
 {
-    const vectorField n(patch().nf());
-
-    refValue() -= n*(n & refValue());
     refGrad() = Zero;
     valueFraction() = Zero;
 
@@ -66,6 +63,9 @@ pressureInletOutletVelocityFvPatchVectorField
     }
     else if (p.time().completeCase())
     {
+        const vectorField n(patch().nf());
+        refValue() -= n*(n & refValue());
+
         const scalarField phip(patchInternalField() & n);
         valueFraction() = neg(phip)*(I - sqr(n));
 

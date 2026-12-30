@@ -22,25 +22,35 @@ boundaryField
 {
     inlet
     {
-        type            uniformFixedValue;
-        uniformValue    coded;
+        type            fixedValue;
 
-        name            pulse;
+        fixedValue
+        {
+            type            timeFunction;
 
-        codeInclude
-        #{
-            #include "mathematicalConstants.H"
-        #};
+            function
+            {
+                type            coded;
 
-        code
-        #{
-            return vector
-            (
-                0.5*(1 - cos(constant::mathematical::twoPi*min(x/0.3, 1))),
-                0,
-                0
-            );
-        #};
+                name            pulse;
+
+                codeInclude
+                #{
+                    #include "mathematicalConstants.H"
+                #};
+
+                code
+                #{
+                    return vector
+                    (
+                        0.5
+                       *(1 - cos(constant::mathematical::twoPi*min(x/0.3, 1))),
+                        0,
+                        0
+                    );
+                #};
+            }
+        }
     }
 
     outlet

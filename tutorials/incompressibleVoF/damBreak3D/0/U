@@ -26,8 +26,8 @@ boundaryField
     }
     walls
     {
-        type            uniformFixedValue;
-        uniformValue    constant (0 0 0);
+        type            fixedValue;
+        fixedValue      uniform (0 0 0);
     }
 }
 

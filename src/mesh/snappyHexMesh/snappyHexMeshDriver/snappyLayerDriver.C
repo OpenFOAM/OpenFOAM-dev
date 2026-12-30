@@ -53,7 +53,7 @@ Description
 #include "zeroFixedValuePointPatchFields.H"
 #include "calculatedPointPatchFields.H"
 #include "cyclicSlipPointPatchFields.H"
-#include "fixedValueFvPatchFields.H"
+#include "calculatedFixedValueFvPatchFields.H"
 #include "localPointRegion.H"
 
 #include "externalDisplacementMeshMover.H"
@@ -2632,7 +2632,7 @@ bool Foam::snappyLayerDriver::writeLayerData
                 ),
                 mesh,
                 dimensionedScalar(dimless, 0),
-                fixedValueFvPatchScalarField::typeName
+                calculatedFixedValueFvPatchScalarField::typeName
             );
             const polyBoundaryMesh& pbm = mesh.poly().boundary();
 
@@ -2670,7 +2670,7 @@ bool Foam::snappyLayerDriver::writeLayerData
                 ),
                 mesh,
                 dimensionedScalar(dimless, 0),
-                fixedValueFvPatchScalarField::typeName
+                calculatedFixedValueFvPatchScalarField::typeName
             );
 
             const polyBoundaryMesh& pbm = mesh.poly().boundary();
@@ -2705,7 +2705,7 @@ bool Foam::snappyLayerDriver::writeLayerData
                 ),
                 mesh,
                 dimensionedScalar(dimless, 0),
-                fixedValueFvPatchScalarField::typeName
+                calculatedFixedValueFvPatchScalarField::typeName
             );
 
             const polyBoundaryMesh& pbm = mesh.poly().boundary();

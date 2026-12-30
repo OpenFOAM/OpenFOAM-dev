@@ -24,7 +24,7 @@ License
 \*---------------------------------------------------------------------------*/
 
 #include "relativeVelocityModel.H"
-#include "fixedValueFvPatchFields.H"
+#include "calculatedFixedValueFvPatchFields.H"
 #include "slipFvPatchFields.H"
 #include "partialSlipFvPatchFields.H"
 #include "fvcGrad.H"
@@ -59,7 +59,7 @@ Foam::wordList Foam::relativeVelocityModel::UdmPatchFieldTypes() const
          || isA<partialSlipFvPatchVectorField>(U.boundaryField()[i])
         )
         {
-            UdmTypes[i] = fixedValueFvPatchVectorField::typeName;
+            UdmTypes[i] = calculatedFixedValueFvPatchVectorField::typeName;
         }
     }
 

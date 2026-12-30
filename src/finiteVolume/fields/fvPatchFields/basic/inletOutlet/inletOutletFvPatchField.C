@@ -86,10 +86,11 @@ Foam::inletOutletFvPatchField<Type>::inletOutletFvPatchField
     const inletOutletFvPatchField<Type>& ptf,
     const fvPatch& p,
     const DimensionedField<Type, fvMesh>& iF,
-    const fieldMapper& mapper
+    const fieldMapper& mapper,
+    const bool mappingRequired
 )
 :
-    mixedFvPatchField<Type>(ptf, p, iF, mapper),
+    mixedFvPatchField<Type>(ptf, p, iF, mapper, mappingRequired),
     phiName_(ptf.phiName_)
 {}
 

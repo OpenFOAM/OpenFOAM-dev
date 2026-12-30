@@ -30,6 +30,7 @@ License
 #include "fvsPatchField.H"
 #include "addToRunTimeSelectionTable.H"
 
+#include "UniformFunction_DimensionedFieldFunction.H"
 #include "TimeFunction_DimensionedFieldFunction.H"
 #include "Zonal_DimensionedFvPatchFieldFunction.H"
 #include "DistanceFunction_DimensionedFieldFunction.H"
@@ -45,6 +46,7 @@ License
     defineDimensionedFieldFunction( Type##FvPatch);                            \
     namespace DimensionedFieldFunctions                                        \
     {                                                                          \
+        addDimensionedFieldFunction(UniformFunction, Type##FvPatch);           \
         addDimensionedFieldFunction(TimeFunction, Type##FvPatch);              \
         addDimensionedFieldFunction(Zonal, Type##FvPatch);                     \
         addDimensionedFieldFunction(DistanceFunction, Type##FvPatch);          \

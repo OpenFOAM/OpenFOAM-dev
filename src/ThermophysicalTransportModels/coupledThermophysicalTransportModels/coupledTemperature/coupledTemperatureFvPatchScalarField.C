@@ -217,7 +217,7 @@ coupledTemperatureFvPatchScalarField
     const fieldMapper& mapper
 )
 :
-    mixedFvPatchScalarField(psf, p, iF, mapper),
+    mixedFvPatchScalarField(psf, p, iF, mapper, false),
     TnbrName_(psf.TnbrName_),
     qrNbrName_(psf.qrNbrName_),
     qrName_(psf.qrName_),
@@ -312,6 +312,11 @@ void Foam::coupledTemperatureFvPatchScalarField::map
     {
         mapper(qs_(), ptf.qs_());
     }
+
+    if (h_.valid())
+    {
+        h_->map(ptf.h_(), mapper);
+    }
 }
 
 
@@ -325,11 +330,6 @@ void Foam::coupledTemperatureFvPatchScalarField::map
         refCast<const coupledTemperatureFvPatchScalarField>(ptf);
 
     map(ctptf, mapper);
-
-    if (h_.valid())
-    {
-        h_->map(ctptf.h_(), mapper);
-    }
 }
 
 

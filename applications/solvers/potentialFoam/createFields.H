@@ -44,7 +44,7 @@ args.optionReadIfPresent("pName", pName);
 wordList pBCTypes
 (
     U.boundaryField().size(),
-    fixedValueFvPatchScalarField::typeName
+    calculatedFixedValueFvPatchScalarField::typeName
 );
 
 forAll(U.boundaryField(), patchi)
@@ -87,7 +87,7 @@ forAll(p.boundaryField(), patchi)
 {
     if (p.boundaryField()[patchi].fixesValue())
     {
-        PhiBCTypes[patchi] = fixedValueFvPatchScalarField::typeName;
+        PhiBCTypes[patchi] = calculatedFixedValueFvPatchScalarField::typeName;
     }
 }
 

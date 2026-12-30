@@ -23,10 +23,10 @@ License
 
 \*---------------------------------------------------------------------------*/
 
-#ifndef uniformFixedGradientFvPatchFields_H
-#define uniformFixedGradientFvPatchFields_H
+#ifndef functionalFixedGradientFvPatchFields_H
+#define functionalFixedGradientFvPatchFields_H
 
-#include "uniformFixedGradientFvPatchField.H"
+#include "functionalFixedGradientFvPatchField.H"
 #include "fieldTypes.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
@@ -36,7 +36,7 @@ namespace Foam
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
-makePatchTypeFieldTypedefs(uniformFixedGradient);
+makePatchTypeFieldTypedefs(functionalFixedGradient);
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 

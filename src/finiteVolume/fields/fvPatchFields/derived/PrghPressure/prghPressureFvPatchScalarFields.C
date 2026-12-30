@@ -26,7 +26,6 @@ License
 #include "PrghPressureFvPatchScalarField.H"
 #include "pressureFvPatchScalarField.H"
 #include "totalPressureFvPatchScalarField.H"
-#include "uniformTotalPressureFvPatchScalarField.H"
 #include "entrainmentPressureFvPatchScalarField.H"
 #include "uniformDensityHydrostaticPressureFvPatchScalarField.H"
 
@@ -37,8 +36,6 @@ namespace Foam
     makePrghPatchScalarField(pressure, prghPressure)
 
     makePrghPatchScalarField(totalPressure, prghTotalPressure)
-
-    makePrghPatchScalarField(uniformTotalPressure, prghUniformTotalPressure)
 
     makePrghPatchScalarField(entrainmentPressure, prghEntrainmentPressure)
 

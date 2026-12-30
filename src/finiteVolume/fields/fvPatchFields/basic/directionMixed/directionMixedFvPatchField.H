@@ -65,10 +65,6 @@ class directionMixedFvPatchField
 
 public:
 
-    //- Runtime type information
-    TypeName("directionMixed");
-
-
     // Constructors
 
         //- Construct from patch and internal field

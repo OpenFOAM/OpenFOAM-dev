@@ -36,7 +36,7 @@ Description
 
 #include "argList.H"
 #include "nonOrthogonalSolutionControl.H"
-#include "fixedValueFvPatchFields.H"
+#include "calculatedFixedValueFvPatchFields.H"
 #include "zeroGradientFvPatchFields.H"
 #include "findRefCell.H"
 #include "MRFZones.H"

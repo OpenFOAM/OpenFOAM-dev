@@ -34,28 +34,33 @@ boundaryField
         fixTangentialInflow false;
         normalVelocity
         {
-            type            uniformFixedValue;
+            type            fixedValue;
 
-            uniformValue
+            fixedValue
             {
-                type               scale;
+                type    timeFunction;
 
-                scale
+                function
                 {
-                    type           linearRamp;
+                    type               scale;
 
-                    start           0;
-                    duration        10;
-                }
+                    scale
+                    {
+                        type           linearRamp;
 
-                value
-                {
-                    type            sine;
+                        start           0;
+                        duration        10;
+                    }
 
-                    amplitude       (0 0.025 0);
-                    frequency       1;
-                    start           0;
-                    level           (0 0 0);
+                    value
+                    {
+                        type            sine;
+
+                        amplitude       (0 0.025 0);
+                        frequency       1;
+                        start           0;
+                        level           (0 0 0);
+                    }
                 }
             }
             value           uniform (0 0 0);

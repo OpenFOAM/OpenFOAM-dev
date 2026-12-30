@@ -112,6 +112,10 @@ protected:
 
 public:
 
+    //- Runtime type information
+    TypeName("wallCellWallFunction");
+
+
     // Constructors
 
         //- Construct from patch, internal field and dictionary

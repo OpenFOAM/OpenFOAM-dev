@@ -2,7 +2,7 @@
   =========                 |
   \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
    \\    /   O peration     | Website:  https://openfoam.org
-    \\  /    A nd           | Copyright (C) 2011-2026 OpenFOAM Foundation
+    \\  /    A nd           | Copyright (C) 2013-2026 OpenFOAM Foundation
      \\/     M anipulation  |
 -------------------------------------------------------------------------------
 License
@@ -22,26 +22,27 @@ License
     along with OpenFOAM.  If not, see <http://www.gnu.org/licenses/>.
 
 Class
-    Foam::inletOutletFvPatchField
+    Foam::functionalInletOutletFvPatchField
 
 Description
-    This boundary condition provides a generic outflow condition, with
-    specified inflow for the case of return flow.
+    Variant of inletOutlet boundary condition with inletValue specified as a
+    UFunctionalDimensionedField to support time and/or spacial variation.
 
 Usage
     \table
         Property     | Description             | Required    | Default value
-        phi          | Flux field name         | no          | phi
-        inletValue   | Inlet value for reverse flow | yes    |
+        phi          | flux field name         | no          | phi
+        inletValue   | inlet value function for reverse flow | yes    |
     \endtable
 
-    Example of the boundary condition specification:
+    Example of the boundary condition specification with a constant uniform
+    inlet value of 0:
     \verbatim
     <patchName>
     {
-        type            inletOutlet;
-        phi             phi;
-        inletValue      uniform 0;
+        type                inletOutlet;
+        inletValue          uniform 0;
+        value               uniform 0;
     }
     \endverbatim
 
@@ -50,23 +51,23 @@ Usage
 
     Note:
         Sign conventions:
-      - Positive flux (out of domain): apply zero-gradient condition
-      - Negative flux (into of domain): apply the "inletValue" fixed-value
+      - positive flux (out of domain): apply zero-gradient condition
+      - negative flux (into of domain): apply the user-specified fixed value
 
 See also
-    Foam::mixedFvPatchField
-    Foam::zeroGradientFvPatchField
-    Foam::outletInletFvPatchField
+    Foam::inletOutletFvPatchField
+    Foam::Function1s
 
 SourceFiles
-    inletOutletFvPatchField.C
+    functionalInletOutletFvPatchField.C
 
 \*---------------------------------------------------------------------------*/
 
-#ifndef inletOutletFvPatchField_H
-#define inletOutletFvPatchField_H
+#ifndef functionalInletOutletFvPatchField_H
+#define functionalInletOutletFvPatchField_H
 
-#include "mixedFvPatchField.H"
+#include "inletOutletFvPatchField.H"
+#include "UFunctionalDimensionedField.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -74,21 +75,27 @@ namespace Foam
 {
 
 /*---------------------------------------------------------------------------*\
-                   Class inletOutletFvPatchField Declaration
+               Class functionalInletOutletFvPatchField Declaration
 \*---------------------------------------------------------------------------*/
 
 template<class Type>
-class inletOutletFvPatchField
+class functionalInletOutletFvPatchField
 :
-    public mixedFvPatchField<Type>
+    public inletOutletFvPatchField<Type>
 {
 
 protected:
 
     // Protected data
 
-        //- Name of flux field
-        word phiName_;
+        //- Inlet value
+        UFunctionalDimensionedField<Type, fvPatch> inletValue_;
+
+        void map
+        (
+            const functionalInletOutletFvPatchField<Type>& ptf,
+            const fieldMapper& mapper
+        );
 
 
 public:
@@ -99,38 +106,34 @@ public:
 
     // Constructors
 
-        //- Construct from patch and internal field
-        inletOutletFvPatchField
-        (
-            const fvPatch&,
-            const DimensionedField<Type, fvMesh>&
-        );
-
         //- Construct from patch, internal field and dictionary
-        inletOutletFvPatchField
+        functionalInletOutletFvPatchField
         (
             const fvPatch&,
             const DimensionedField<Type, fvMesh>&,
-            const dictionary&,
-            const bool valuesRequired=true
+            const dictionary&
         );
 
-        //- Construct by mapping given inletOutletFvPatchField onto a new patch
-        inletOutletFvPatchField
+        //- Construct by mapping given functionalInletOutletFvPatchField
+        //  onto a new patch
+        functionalInletOutletFvPatchField
         (
-            const inletOutletFvPatchField<Type>&,
+            const functionalInletOutletFvPatchField<Type>&,
             const fvPatch&,
             const DimensionedField<Type, fvMesh>&,
             const fieldMapper&
         );
 
         //- Disallow copy without setting internal field reference
-        inletOutletFvPatchField(const inletOutletFvPatchField<Type>&) = delete;
+        functionalInletOutletFvPatchField
+        (
+            const functionalInletOutletFvPatchField<Type>&
+        ) = delete;
 
         //- Copy constructor setting internal field reference
-        inletOutletFvPatchField
+        functionalInletOutletFvPatchField
         (
-            const inletOutletFvPatchField<Type>&,
+            const functionalInletOutletFvPatchField<Type>&,
             const DimensionedField<Type, fvMesh>&
         );
 
@@ -142,14 +145,16 @@ public:
         {
             return tmp<fvPatchField<Type>>
             (
-                new inletOutletFvPatchField<Type>(*this, iF)
+                new functionalInletOutletFvPatchField<Type>(*this, iF)
             );
         }
 
 
     // Member Functions
 
+        using fvPatchField<Type>::time;
         using fvPatchField<Type>::patch;
+        using fvPatchField<Type>::internalField;
 
 
         // Attributes
@@ -160,17 +165,15 @@ public:
                 return true;
             }
 
-            //- Return the flux-field name
-            const word& phiName() const
-            {
-                return phiName_;
-            }
 
-            //- Return access to the flux-field name
-            word& phiName()
-            {
-                return phiName_;
-            }
+        // Mapping functions
+
+            //- Map the given fvPatchField onto this fvPatchField
+            virtual void map(const fvPatchField<Type>&, const fieldMapper&);
+
+            //- Reset the fvPatchField to the given fvPatchField
+            //  Used for mesh to mesh mapping
+            virtual void reset(const fvPatchField<Type>&);
 
 
         //- Update the coefficients associated with the patch field
@@ -182,11 +185,8 @@ public:
 
     // Member Operators
 
-        //- Virtual assign to an expression
-        virtual void operator=(const expression::Assignment<Field<Type>>&);
-
         //- Inherit assignment
-        using mixedFvPatchField<Type>::operator=;
+        using inletOutletFvPatchField<Type>::operator=;
 };
 
 
@@ -197,7 +197,7 @@ public:
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #ifdef NoRepository
-    #include "inletOutletFvPatchField.C"
+    #include "functionalInletOutletFvPatchField.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

@@ -24,9 +24,9 @@ boundaryField
 
     inlet
     {
-        type            functionalFixedValue;
+        type            fixedValue;
 
-        value
+        fixedValue
         {
             type    surfaces;
 

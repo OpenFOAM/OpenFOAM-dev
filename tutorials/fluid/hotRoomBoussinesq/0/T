@@ -22,9 +22,9 @@ boundaryField
 {
     floor
     {
-        type            functionalFixedValue;
+        type            fixedValue;
 
-        value
+        fixedValue
         {
             type    zonal;
 

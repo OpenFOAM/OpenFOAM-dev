@@ -23,13 +23,14 @@ License
 
 \*---------------------------------------------------------------------------*/
 
-#include "uniformFixedGradientFvPatchField.H"
+#include "functionalFixedGradientFvPatchField.H"
 #include "setSizeFieldMapper.H"
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
 
 template<class Type>
-Foam::uniformFixedGradientFvPatchField<Type>::uniformFixedGradientFvPatchField
+Foam::functionalFixedGradientFvPatchField<Type>::
+functionalFixedGradientFvPatchField
 (
     const fvPatch& p,
     const DimensionedField<Type, fvMesh>& iF,
@@ -37,71 +38,68 @@ Foam::uniformFixedGradientFvPatchField<Type>::uniformFixedGradientFvPatchField
 )
 :
     fixedGradientFvPatchField<Type>(p, iF),
-    uniformGradient_
+    gradient_
     (
-        Function1<Type>::New
-        (
-            "uniformGradient",
-            time().userUnits(),
-            iF.dimensions()/dimensions::length,
-            dict
-        )
+        iF.name(),
+        "gradient",
+        p,
+        iF.dimensions(),
+        this->gradient(),
+        dict
     )
 {
-    this->evaluate();
-}
-
-
-template<class Type>
-Foam::uniformFixedGradientFvPatchField<Type>::uniformFixedGradientFvPatchField
-(
-    const uniformFixedGradientFvPatchField<Type>& ptf,
-    const fvPatch& p,
-    const DimensionedField<Type, fvMesh>& iF,
-    const fieldMapper& mapper
-)
-:
-    fixedGradientFvPatchField<Type>(ptf, p, iF, mapper, false), // Don't map
-    uniformGradient_(ptf.uniformGradient_, false)
-{
-    // Evaluate since value not mapped
-    this->evaluate();
-}
-
-
-template<class Type>
-Foam::uniformFixedGradientFvPatchField<Type>::uniformFixedGradientFvPatchField
-(
-    const uniformFixedGradientFvPatchField<Type>& ptf,
-    const DimensionedField<Type, fvMesh>& iF
-)
-:
-    fixedGradientFvPatchField<Type>(ptf, iF),
-    uniformGradient_(ptf.uniformGradient_, false)
-{
-    // Evaluate the profile if defined
-    if (ptf.uniformGradient_.valid())
+    if (dict.found("value"))
+    {
+        Field<Type>::operator=
+        (
+            Field<Type>("value", iF.dimensions(), dict, p.size())
+        );
+    }
+    else
     {
         this->evaluate();
     }
 }
 
 
+template<class Type>
+Foam::functionalFixedGradientFvPatchField<Type>::
+functionalFixedGradientFvPatchField
+(
+    const functionalFixedGradientFvPatchField<Type>& ptf,
+    const fvPatch& p,
+    const DimensionedField<Type, fvMesh>& iF,
+    const fieldMapper& mapper
+)
+:
+    fixedGradientFvPatchField<Type>(ptf, p, iF, mapper),
+    gradient_(ptf.gradient_, p, this->gradient())
+{}
+
+
+template<class Type>
+Foam::functionalFixedGradientFvPatchField<Type>::
+functionalFixedGradientFvPatchField
+(
+    const functionalFixedGradientFvPatchField<Type>& ptf,
+    const DimensionedField<Type, fvMesh>& iF
+)
+:
+    fixedGradientFvPatchField<Type>(ptf, iF),
+    gradient_(ptf.gradient_, this->gradient())
+{}
+
+
 // * * * * * * * * * * * * * * * Member Functions  * * * * * * * * * * * * * //
 
 template<class Type>
-void Foam::uniformFixedGradientFvPatchField<Type>::map
+void Foam::functionalFixedGradientFvPatchField<Type>::map
 (
     const fvPatchField<Type>& ptf,
     const fieldMapper& mapper
 )
 {
-    // Resize as necessary
-    fixedGradientFvPatchField<Type>::map
-    (
-        ptf,
-        setSizeFieldMapper(patch().size())
-    );
+    gradient_.map(!mapper.direct());
 
     // Evaluate since value not mapped
     this->evaluate();
@@ -109,30 +107,24 @@ void Foam::uniformFixedGradientFvPatchField<Type>::map
 
 
 template<class Type>
-void Foam::uniformFixedGradientFvPatchField<Type>::updateCoeffs()
+void Foam::functionalFixedGradientFvPatchField<Type>::updateCoeffs()
 {
     if (this->updated())
     {
         return;
     }
 
-    this->gradient() = uniformGradient_->value(time().value());
+    gradient_.update();
 
     fixedGradientFvPatchField<Type>::updateCoeffs();
 }
 
 
 template<class Type>
-void Foam::uniformFixedGradientFvPatchField<Type>::write(Ostream& os) const
+void Foam::functionalFixedGradientFvPatchField<Type>::write(Ostream& os) const
 {
     fixedGradientFvPatchField<Type>::write(os);
-    writeEntry
-    (
-        os,
-        time().userUnits(),
-        internalField().dimensions()/dimensions::length,
-        uniformGradient_()
-    );
+    writeEntry(os, gradient_);
     writeEntry(os, "value", *this);
 }
 

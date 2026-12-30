@@ -36,14 +36,18 @@ boundaryField
 
     terrain
     {
-        type            uniformFixedValue;
-        uniformValue    (0 0 0);
+        type            fixedValue;
+        fixedValue
+        {
+            type timeFunction;
+            function constant (0 0 0);
+        }
     }
 
     ground
     {
-        type            uniformFixedValue;
-        uniformValue    constant (0 0 0);
+        type            fixedValue;
+        fixedValue      uniform (0 0 0);
     }
 
     #include "include/sideAndTopPatches"

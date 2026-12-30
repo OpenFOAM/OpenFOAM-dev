@@ -24,8 +24,8 @@ boundaryField
 
     inlet
     {
-        type            uniformFixedValue;
-        uniformValue    1;
+        type            fixedValue;
+        fixedValue      uniform 1;
     }
 
     outlet

@@ -22,51 +22,46 @@ License
     along with OpenFOAM.  If not, see <http://www.gnu.org/licenses/>.
 
 Class
-    Foam::uniformInletOutletFvPatchField
+    Foam::functionalFixedGradientFvPatchField
 
 Description
-    Variant of inletOutlet boundary condition with uniform inletValue.
+    Gradient boundary condition with the gradient specified as a
+    UFunctionalDimensionedField to support time and/or spacial variation.
 
 Usage
     \table
         Property     | Description             | Required    | Default value
-        phi          | flux field name         | no          | phi
-        uniformInletValue   | inlet value for reverse flow | yes    |
+        gradient     | Gradient function       | yes         |
     \endtable
 
     Example of the boundary condition specification:
     \verbatim
     <patchName>
     {
-        type                uniformInletOutlet;
-        phi                 phi;
-        uniformInletValue   0;
-        value               uniform 0;
+        type            fixedGradient;
+        gradient        constant 0.2;
     }
     \endverbatim
 
-    The mode of operation is determined by the sign of the flux across the
-    patch faces.
-
     Note:
-        Sign conventions:
-      - positive flux (out of domain): apply zero-gradient condition
-      - negative flux (into of domain): apply the user-specified fixed value
+        The gradient entry is a Function1 type, able to describe time
+        varying functions.  The example above gives the usage for supplying a
+        constant value.
 
 See also
-    Foam::inletOutletFvPatchField
     Foam::Function1s
+    Foam::fixedGradientFvPatchField
 
 SourceFiles
-    uniformInletOutletFvPatchField.C
+    functionalFixedGradientFvPatchField.C
 
 \*---------------------------------------------------------------------------*/
 
-#ifndef uniformInletOutletFvPatchField_H
-#define uniformInletOutletFvPatchField_H
+#ifndef functionalFixedGradientFvPatchField_H
+#define functionalFixedGradientFvPatchField_H
 
-#include "mixedFvPatchField.H"
-#include "Function1.H"
+#include "fixedGradientFvPatchFields.H"
+#include "UFunctionalDimensionedField.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -74,62 +69,56 @@ namespace Foam
 {
 
 /*---------------------------------------------------------------------------*\
-               Class uniformInletOutletFvPatchField Declaration
+              Class functionalFixedGradientFvPatchField Declaration
 \*---------------------------------------------------------------------------*/
 
 template<class Type>
-class uniformInletOutletFvPatchField
+class functionalFixedGradientFvPatchField
 :
-    public mixedFvPatchField<Type>
+    public fixedGradientFvPatchField<Type>
 {
+    // Private Data
 
-protected:
-
-    // Protected data
-
-        //- Name of flux field
-        word phiName_;
-
-        //- Value
-        autoPtr<Function1<Type>> uniformInletValue_;
+        //- Gradient
+        UFunctionalDimensionedField<Type, fvPatch> gradient_;
 
 
 public:
 
     //- Runtime type information
-    TypeName("uniformInletOutlet");
+    TypeName("fixedGradient");
 
 
     // Constructors
 
         //- Construct from patch, internal field and dictionary
-        uniformInletOutletFvPatchField
+        functionalFixedGradientFvPatchField
         (
             const fvPatch&,
             const DimensionedField<Type, fvMesh>&,
             const dictionary&
         );
 
-        //- Construct by mapping given uniformInletOutletFvPatchField
+        //- Construct by mapping given functionalFixedGradientFvPatchField
         //  onto a new patch
-        uniformInletOutletFvPatchField
+        functionalFixedGradientFvPatchField
         (
-            const uniformInletOutletFvPatchField<Type>&,
+            const functionalFixedGradientFvPatchField<Type>&,
             const fvPatch&,
             const DimensionedField<Type, fvMesh>&,
             const fieldMapper&
         );
 
         //- Disallow copy without setting internal field reference
-        uniformInletOutletFvPatchField
+        functionalFixedGradientFvPatchField
         (
-            const uniformInletOutletFvPatchField<Type>&
+            const functionalFixedGradientFvPatchField<Type>&
         ) = delete;
 
         //- Copy constructor setting internal field reference
-        uniformInletOutletFvPatchField
+        functionalFixedGradientFvPatchField
         (
-            const uniformInletOutletFvPatchField<Type>&,
+            const functionalFixedGradientFvPatchField<Type>&,
             const DimensionedField<Type, fvMesh>&
         );
 
@@ -141,7 +130,7 @@ public:
         {
             return tmp<fvPatchField<Type>>
             (
-                new uniformInletOutletFvPatchField<Type>(*this, iF)
+                new functionalFixedGradientFvPatchField<Type>(*this, iF)
             );
         }
 
@@ -153,27 +142,17 @@ public:
         using fvPatchField<Type>::internalField;
 
 
-        // Attributes
-
-            //- Return true: this patch field is altered by assignment
-            virtual bool assignable() const
-            {
-                return true;
-            }
-
-
         // Mapping functions
 
             //- Map the given fvPatchField onto this fvPatchField
             virtual void map(const fvPatchField<Type>&, const fieldMapper&);
 
-            //- Reset the fvPatchField to the given fvPatchField
-            //  Used for mesh to mesh mapping
-            virtual void reset(const fvPatchField<Type>&);
 
+        // Evaluation functions
 
-        //- Update the coefficients associated with the patch field
-        virtual void updateCoeffs();
+            //- Update the coefficients associated with the patch field
+            virtual void updateCoeffs();
+
 
         //- Write
         virtual void write(Ostream&) const;
@@ -181,11 +160,8 @@ public:
 
     // Member Operators
 
-        //- Virtual assign to an expression
-        virtual void operator=(const expression::Assignment<Field<Type>>&);
-
         //- Inherit assignment
-        using mixedFvPatchField<Type>::operator=;
+        using fixedGradientFvPatchField<Type>::operator=;
 };
 
 
@@ -196,7 +172,7 @@ public:
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #ifdef NoRepository
-    #include "uniformInletOutletFvPatchField.C"
+    #include "functionalFixedGradientFvPatchField.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

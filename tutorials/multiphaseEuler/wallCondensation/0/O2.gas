@@ -23,20 +23,26 @@ boundaryField
     #includeEtc "caseDicts/setConstraintTypes"
 
      inlet
-    {
-        type            uniformFixedValue;
-        uniformValue
+     {
+        type            fixedValue;
+
+        fixedValue
         {
-            type table;
-            values
-            (
-                (0 0.149)
-                (2 0.158)
-                (3 0.166)
-                (4 0.157)
-                (5 0.164)
-            );
-            interpolationScheme step;
+            type  timeFunction;
+
+            function
+            {
+                type table;
+                values
+                (
+                    (0 0.149)
+                    (2 0.158)
+                    (3 0.166)
+                    (4 0.157)
+                    (5 0.164)
+                );
+                interpolationScheme step;
+            }
         }
     }
     outlet

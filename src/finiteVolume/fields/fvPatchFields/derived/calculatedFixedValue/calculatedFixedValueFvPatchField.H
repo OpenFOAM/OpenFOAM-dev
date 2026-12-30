@@ -2,7 +2,7 @@
   =========                 |
   \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
    \\    /   O peration     | Website:  https://openfoam.org
-    \\  /    A nd           | Copyright (C) 2013-2026 OpenFOAM Foundation
+    \\  /    A nd           | Copyright (C) 2026 OpenFOAM Foundation
      \\/     M anipulation  |
 -------------------------------------------------------------------------------
 License
@@ -22,45 +22,26 @@ License
     along with OpenFOAM.  If not, see <http://www.gnu.org/licenses/>.
 
 Class
-    Foam::uniformFixedGradientFvPatchField
+    Foam::calculatedFixedValueFvPatchField
 
 Description
-    This boundary condition provides a uniform fixed gradient condition.
+    Fixed value boundary condition constructed explicitly with the values are
+    set by the calling code.
 
-Usage
-    \table
-        Property     | Description             | Required    | Default value
-        uniformGradient | uniform gradient     | yes         |
-    \endtable
-
-    Example of the boundary condition specification:
-    \verbatim
-    <patchName>
-    {
-        type            uniformFixedGradient;
-        uniformGradient constant 0.2;
-    }
-    \endverbatim
-
-    Note:
-        The uniformGradient entry is a Function1 type, able to describe time
-        varying functions.  The example above gives the usage for supplying a
-        constant value.
+    Should not be selected directly by the user.
 
 See also
-    Foam::Function1s
-    Foam::fixedGradientFvPatchField
+    Foam::fixedValueFvPatchField
 
 SourceFiles
-    uniformFixedGradientFvPatchField.C
+    calculatedFixedValueFvPatchField.C
 
 \*---------------------------------------------------------------------------*/
 
-#ifndef uniformFixedGradientFvPatchField_H
-#define uniformFixedGradientFvPatchField_H
+#ifndef calculatedFixedValueFvPatchField_H
+#define calculatedFixedValueFvPatchField_H
 
-#include "fixedGradientFvPatchFields.H"
-#include "Function1.H"
+#include "fixedValueFvPatchFields.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -68,56 +49,59 @@ namespace Foam
 {
 
 /*---------------------------------------------------------------------------*\
-              Class uniformFixedGradientFvPatchField Declaration
+                Class calculatedFixedValueFvPatchField Declaration
 \*---------------------------------------------------------------------------*/
 
 template<class Type>
-class uniformFixedGradientFvPatchField
+class calculatedFixedValueFvPatchField
 :
-    public fixedGradientFvPatchField<Type>
+    public fixedValueFvPatchField<Type>
 {
-    // Private Data
-
-        //- Gradient
-        autoPtr<Function1<Type>> uniformGradient_;
-
-
 public:
 
     //- Runtime type information
-    TypeName("uniformFixedGradient");
+    TypeName("calculatedFixedValue");
 
 
     // Constructors
 
-        //- Construct from patch, internal field and dictionary
-        uniformFixedGradientFvPatchField
+        //- Construct from patch and internal field
+        calculatedFixedValueFvPatchField
         (
             const fvPatch&,
-            const DimensionedField<Type, fvMesh>&,
-            const dictionary&
+            const DimensionedField<Type, fvMesh>&
         );
 
-        //- Construct by mapping given uniformFixedGradientFvPatchField
-        //  onto a new patch
-        uniformFixedGradientFvPatchField
+        //- Construct from patch, internal field and dictionary
+        calculatedFixedValueFvPatchField
         (
-            const uniformFixedGradientFvPatchField<Type>&,
             const fvPatch&,
             const DimensionedField<Type, fvMesh>&,
-            const fieldMapper&
+            const dictionary&,
+            const bool valueRequired=true
+        );
+
+        //- Construct by mapping given calculatedFixedValueFvPatchField
+        //  onto a new patch
+        calculatedFixedValueFvPatchField
+        (
+            const calculatedFixedValueFvPatchField<Type>&,
+            const fvPatch&,
+            const DimensionedField<Type, fvMesh>&,
+            const fieldMapper&,
+            const bool mappingRequired=true
         );
 
         //- Disallow copy without setting internal field reference
-        uniformFixedGradientFvPatchField
+        calculatedFixedValueFvPatchField
         (
-            const uniformFixedGradientFvPatchField<Type>&
+            const calculatedFixedValueFvPatchField<Type>&
         ) = delete;
 
         //- Copy constructor setting internal field reference
-        uniformFixedGradientFvPatchField
+        calculatedFixedValueFvPatchField
         (
-            const uniformFixedGradientFvPatchField<Type>&,
+            const calculatedFixedValueFvPatchField<Type>&,
             const DimensionedField<Type, fvMesh>&
         );
 
@@ -129,38 +113,15 @@ public:
         {
             return tmp<fvPatchField<Type>>
             (
-                new uniformFixedGradientFvPatchField<Type>(*this, iF)
+                new calculatedFixedValueFvPatchField<Type>(*this, iF)
             );
         }
-
-
-    // Member Functions
-
-        using fvPatchField<Type>::time;
-        using fvPatchField<Type>::patch;
-        using fvPatchField<Type>::internalField;
-
-
-        // Mapping functions
-
-            //- Map the given fvPatchField onto this fvPatchField
-            virtual void map(const fvPatchField<Type>&, const fieldMapper&);
-
-
-        // Evaluation functions
-
-            //- Update the coefficients associated with the patch field
-            virtual void updateCoeffs();
-
-
-        //- Write
-        virtual void write(Ostream&) const;
 
 
     // Member Operators
 
         //- Inherit assignment
-        using fixedGradientFvPatchField<Type>::operator=;
+        using fixedValueFvPatchField<Type>::operator=;
 };
 
 
@@ -171,7 +132,7 @@ public:
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
 #ifdef NoRepository
-    #include "uniformFixedGradientFvPatchField.C"
+    #include "calculatedFixedValueFvPatchField.C"
 #endif
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //

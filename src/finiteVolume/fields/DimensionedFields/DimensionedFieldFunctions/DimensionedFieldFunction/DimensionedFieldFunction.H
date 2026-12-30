@@ -119,9 +119,17 @@ public:
 
     // Selectors
 
-        //- Select null constructed
+        //- Select from dictionary
         static autoPtr<DimensionedFieldFunction<DimensionedFieldType>> New
         (
+            const dictionary& dict,
+            DimensionedFieldType& field
+        );
+
+        //- Select given name from dictionary
+        static autoPtr<DimensionedFieldFunction<DimensionedFieldType>> New
+        (
+            const word& funcName,
             const dictionary& dict,
             DimensionedFieldType& field
         );
@@ -153,6 +161,9 @@ public:
 
         //- Write data to dictionary stream
         virtual void write(Ostream& os) const = 0;
+
+        //- Write entry to dictionary stream
+        virtual void write(Ostream& os, const word& key) const;
 
 
     // Member Operators

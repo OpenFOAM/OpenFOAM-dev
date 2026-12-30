@@ -42,7 +42,7 @@ Foam::wordList Foam::patchDistMethod::patchTypes
 
     forAllConstIter(labelHashSet, patchIDs, iter)
     {
-        yTypes[iter.key()] = fixedValueFvPatchField<Type>::typeName;
+        yTypes[iter.key()] = calculatedFixedValueFvPatchField<Type>::typeName;
     }
 
     return yTypes;

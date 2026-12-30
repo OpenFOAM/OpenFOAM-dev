@@ -22,21 +22,26 @@ boundaryField
 {
     inlet
     {
-        type            uniformFixedValue;
+        type            fixedValue;
 
-        uniformValue
+        fixedValue
         {
-            type               scale;
+            type               timeFunction;
 
-            scale
+            function
             {
-                type           linearRamp;
+                type               scale;
 
-                start           0;
-                duration        0.002;
+                scale
+                {
+                    type           linearRamp;
+
+                    start           0;
+                    duration        0.002;
+                }
+
+                value (3 0 0);
             }
-
-            value (3 0 0);
         }
 
         value           $internalField;

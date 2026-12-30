@@ -27,6 +27,7 @@ License
 #include "filmWallPolyPatch.H"
 #include "filmSurfacePolyPatch.H"
 #include "mappedFvPatchBaseBase.H"
+#include "calculatedFixedValueFvPatchFields.H"
 #include "zeroGradientFvPatchFields.H"
 #include "alphaOneFvPatchScalarField.H"
 #include "constantSurfaceTension.H"
@@ -151,7 +152,8 @@ Foam::wordList Foam::solvers::isothermalFilm::alphaTypes() const
     {
         if (!delta_.boundaryField()[patchi].assignable())
         {
-            alphaTypes[patchi] = fixedValueFvPatchScalarField::typeName;
+            alphaTypes[patchi] =
+                calculatedFixedValueFvPatchScalarField::typeName;
         }
     }
 

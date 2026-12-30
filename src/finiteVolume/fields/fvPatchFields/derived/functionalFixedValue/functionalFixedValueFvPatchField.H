@@ -25,22 +25,45 @@ Class
     Foam::functionalFixedValueFvPatchField
 
 Description
-    Functional fixed value boundary condition using a run-time selected function
+    General fixed value boundary condition using a run-time selected function
     to set the value field as a function of space and/or time.
 
 Usage
     \table
         Property     | Description             | Required    | Default value
-        value        | Value function          | yes         |
+        fixedValue   | Fixed value function    | no          |
     \endtable
 
-    Example of the boundary condition specification using the \c zonal function:
+    The \c fixedValue entry may be omitted in the \c value entry is present and
+    set to \c uniform from which the \c uniform DimensionedFieldFunction
+    is selected.
+
+    Example of a simple uniform fixed value boundary condition specification:
     \verbatim
     <patchName>
     {
-        type            functionalFixedValue;
+        type            fixedValue;
+        fixedValue      uniform 300;
+    }
+    \endverbatim
 
-        value
+    For backwards compatibility the following form is also supported:
+    \verbatim
+    <patchName>
+    {
+        type            fixedValue;
+        value           uniform 300;
+    }
+    \endverbatim
+
+    Example of a fixed value boundary condition specification using the \c
+    zonal function:
+    \verbatim
+    <patchName>
+    {
+        type            fixedValue;
+
+        fixedValue
         {
             type    zonal;
 
@@ -104,7 +127,7 @@ class functionalFixedValueFvPatchField
 public:
 
     //- Runtime type information
-    TypeName("functionalFixedValue");
+    TypeName("fixedValue");
 
 
     // Constructors

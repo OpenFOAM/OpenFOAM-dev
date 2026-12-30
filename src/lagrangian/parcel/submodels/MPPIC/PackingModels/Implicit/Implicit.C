@@ -30,7 +30,7 @@ License
 #include "fvmLaplacian.H"
 #include "fvcReconstruct.H"
 #include "volPointInterpolation.H"
-#include "fixedValueFvPatchFields.H"
+#include "calculatedFixedValueFvPatchFields.H"
 #include "zeroGradientFvPatchFields.H"
 
 // * * * * * * * * * * * * * * * * Constructors  * * * * * * * * * * * * * * //
@@ -257,7 +257,7 @@ void Foam::PackingModels::Implicit<CloudType>::cacheFields(const bool store)
                 ),
                 mesh,
                 dimensionedVector(dimensions::velocity, Zero),
-                fixedValueFvPatchField<vector>::typeName
+                calculatedFixedValueFvPatchField<vector>::typeName
             );
             U.primitiveFieldRef() = uAverage.primitiveField();
             U.correctBoundaryConditions();

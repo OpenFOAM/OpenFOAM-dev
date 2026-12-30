@@ -22,12 +22,23 @@ boundaryField
 {
     inlet
     {
-        type            uniformTotalPressure;
-        p0              table
-        (
-            (0 10)
-            (1 40)
-        );
+        type            totalPressure;
+
+        p0
+        {
+            type  timeFunction;
+
+            function
+            {
+                type table;
+
+                values
+                (
+                    (0 10)
+                    (1 40)
+                );
+            }
+        }
     }
     outlet1
     {

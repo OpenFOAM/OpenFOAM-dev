@@ -31,6 +31,15 @@ License
 
 Foam::scalar Foam::wallCellWallFunctionFvPatchScalarField::tol_ = 1e-1;
 
+namespace Foam
+{
+    defineTypeNameAndDebug
+    (
+        wallCellWallFunctionFvPatchScalarField,
+        0
+    );
+}
+
 
 // * * * * * * * * * * * * Protected Member Functions  * * * * * * * * * * * //
 

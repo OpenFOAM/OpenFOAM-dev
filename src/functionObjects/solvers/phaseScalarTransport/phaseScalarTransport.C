@@ -24,7 +24,7 @@ License
 \*---------------------------------------------------------------------------*/
 
 #include "addToRunTimeSelectionTable.H"
-#include "fixedValueFvPatchField.H"
+#include "calculatedFixedValueFvPatchField.H"
 #include "fviDdt.H"
 #include "fviDiv.H"
 #include "fvmDdt.H"
@@ -80,7 +80,7 @@ Foam::volScalarField& Foam::functionObjects::phaseScalarTransport::Phi()
         {
             PhiPatchFieldTypes[patchi] =
                 p.boundaryField()[patchi].fixesValue()
-              ? fixedValueFvPatchField<scalar>::typeName
+              ? calculatedFixedValueFvPatchField<scalar>::typeName
               : zeroGradientFvPatchField<scalar>::typeName;
         }
 

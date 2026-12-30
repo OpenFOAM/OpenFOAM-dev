@@ -39,9 +39,9 @@ boundaryField
 
     left
     {
-        type            functionalFixedValue;
+        type            fixedValue;
 
-        value
+        fixedValue
         {
             $internalField;
 

@@ -25,23 +25,7 @@ Class
     Foam::fixedValueFvPatchField
 
 Description
-    This boundary condition supplies a fixed value constraint, and is the base
-    class for a number of other boundary conditions.
-
-Usage
-    \table
-        Property     | Description             | Required    | Default value
-        value        | Patch face values       | yes         |
-    \endtable
-
-    Example of the boundary condition specification:
-    \verbatim
-    <patchName>
-    {
-        type            fixedValue;
-        value           uniform 0;  // Example for scalar field usage
-    }
-    \endverbatim
+    Base class for boundary conditions which fix the field values on the patch
 
 SourceFiles
     fixedValueFvPatchField.C
@@ -68,11 +52,13 @@ class fixedValueFvPatchField
     public fvPatchField<Type>
 {
 
-public:
+protected:
 
     //- Runtime type information
     TypeName("fixedValue");
 
+
+public:
 
     // Constructors
 

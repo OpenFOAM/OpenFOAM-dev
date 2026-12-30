@@ -28,6 +28,7 @@ License
 #include "fieldTypes.H"
 #include "addToRunTimeSelectionTable.H"
 
+#include "UniformFunction_DimensionedFieldFunction.H"
 #include "TimeFunction_DimensionedFieldFunction.H"
 #include "Zonal_DimensionedFieldFunction.H"
 #include "DistanceFunction_DimensionedFieldFunction.H"
@@ -42,6 +43,7 @@ License
     defineDimensionedFieldFunction(Type##PointMesh);                           \
     namespace DimensionedFieldFunctions                                        \
     {                                                                          \
+        addDimensionedFieldFunction(UniformFunction, Type##PointMesh);         \
         addDimensionedFieldFunction(TimeFunction, Type##PointMesh);            \
         addDimensionedFieldFunction(Zonal, Type##PointMesh);                   \
         addDimensionedFieldFunction(DistanceFunction, Type##PointMesh);        \

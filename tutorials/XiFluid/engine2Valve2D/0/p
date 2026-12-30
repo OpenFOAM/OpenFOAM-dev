@@ -29,21 +29,27 @@ boundaryField
 
     inlet
     {
-        type            uniformTotalPressure;
+        type            totalPressure;
         p0
         {
-            type            table;
-            units           ([CAD] [bar]);
-            values
-            (
-                (0      1.0)
-                (340    1.5)
-                (480    1.6)
-                (620    1.5)
-                (720    1.0)
-            );
-            outOfBounds     repeat;
-            interpolationScheme linear;
+            type  timeFunction;
+
+            function
+            {
+                type table;
+
+                units           ([CAD] [bar]);
+                values
+                (
+                    (0      1.0)
+                    (340    1.5)
+                    (480    1.6)
+                    (620    1.5)
+                    (720    1.0)
+                );
+                outOfBounds     repeat;
+                interpolationScheme linear;
+            }
         }
         value           $internalField;
         psi             psi.u;
@@ -51,21 +57,27 @@ boundaryField
 
     outlet
     {
-        type            uniformTotalPressure;
+        type            totalPressure;
         p0
         {
-            type            table;
-            units           ([CAD] [bar]);
-            values
-            (
-                (0      1.0)
-                (100    1.0)
-                (240    1.7)
-                (380    1.0)
-                (720    1.0)
-            );
-            outOfBounds     repeat;
-            interpolationScheme linear;
+            type  timeFunction;
+
+            function
+            {
+                type table;
+
+                units           ([CAD] [bar]);
+                values
+                (
+                    (0      1.0)
+                    (100    1.0)
+                    (240    1.7)
+                    (380    1.0)
+                    (720    1.0)
+                );
+                outOfBounds     repeat;
+                interpolationScheme linear;
+            }
         }
         value           $internalField;
         psi             psi.b;

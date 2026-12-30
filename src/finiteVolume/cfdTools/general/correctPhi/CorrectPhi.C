@@ -29,7 +29,7 @@ License
 #include "fvmDdt.H"
 #include "fvmLaplacian.H"
 #include "fviDiv.H"
-#include "fixedValueFvPatchFields.H"
+#include "calculatedFixedValueFvPatchFields.H"
 #include "zeroGradientFvPatchFields.H"
 #include "adjustPhi.H"
 #include "fvcMeshPhi.H"
@@ -65,7 +65,7 @@ void Foam::fv::CorrectPhi
     {
         if (p.boundaryField()[patchi].fixesValue())
         {
-            pcorrTypes[patchi] = fixedValueFvPatchScalarField::typeName;
+            pcorrTypes[patchi] = calculatedFixedValueFvPatchScalarField::typeName;
         }
     }
 
@@ -144,7 +144,8 @@ void Foam::fv::CorrectPhi
     {
         if (p.boundaryField()[patchi].fixesValue())
         {
-            pcorrTypes[patchi] = fixedValueFvPatchScalarField::typeName;
+            pcorrTypes[patchi] =
+                calculatedFixedValueFvPatchScalarField::typeName;
         }
     }
 

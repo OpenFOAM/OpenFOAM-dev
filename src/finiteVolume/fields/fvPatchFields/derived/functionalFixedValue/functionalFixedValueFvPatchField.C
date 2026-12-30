@@ -41,12 +41,12 @@ Foam::functionalFixedValueFvPatchField<Type>::functionalFixedValueFvPatchField
         p,
         iF,
         dict,
-        false
+        dict.found("value")
     ),
     dimensionedValue_
     (
         iF.name(),
-        "value",
+        "fixedValue",
         p,
         iF.dimensions(),
         *this,
@@ -142,6 +142,7 @@ void Foam::functionalFixedValueFvPatchField<Type>::write(Ostream& os) const
 {
     fvPatchField<Type>::write(os);
     writeEntry(os, dimensionedValue_);
+    writeEntry(os, "value", *this);
 }
 
 

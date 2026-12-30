@@ -39,9 +39,9 @@ boundaryField
 
     inlet
     {
-        type            functionalFixedValue;
+        type            fixedValue;
 
-        value
+        fixedValue
         {
             $internalField;
 
