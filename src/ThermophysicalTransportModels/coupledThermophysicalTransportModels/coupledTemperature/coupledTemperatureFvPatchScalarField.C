@@ -144,8 +144,21 @@ coupledTemperatureFvPatchScalarField
         )
       : nullptr
     ),
-    qs_(),
-    Qs_(0)
+    qs_
+    (
+        dict.found("qs")
+      ? new FunctionalDimensionedField<scalar, fvPatch>
+        (
+            iF.name(),
+            "qs",
+            p,
+            dimensions::power/dimensions::time,
+            dict
+        )
+      : nullptr
+    ),
+    Qs_(0),
+    qsBar_(0)
 {
     mappedPatchBaseBase::validateMapForField
     (
@@ -155,27 +168,17 @@ coupledTemperatureFvPatchScalarField
         mappedPatchBaseBase::from::differentPatch
     );
 
-    if (dict.found("qs"))
+    if (dict.found("Qs"))
     {
-        if (dict.found("Qs"))
+        if (qs_.valid())
         {
             FatalIOErrorInFunction(dict)
                 << "Either qs or Qs should be specified, not both"
                 << exit(FatalIOError);
         }
 
-        qs_ = new scalarField
-        (
-            "qs",
-            dimensions::power/dimensions::time,
-            dict,
-            p.size()
-       );
-    }
-    else if (dict.found("Qs"))
-    {
         Qs_ = dict.lookup<scalar>("Qs");
-        qs_ = new scalarField(p.size(), Qs_/gSum(patch().magSf()));
+        qsBar_ = Qs_/gSum(patch().magSf());
     }
 
     scalarField::operator=
@@ -239,8 +242,19 @@ coupledTemperatureFvPatchScalarField
         )
       : nullptr
     ),
-    qs_(psf.qs_.valid() ? new scalarField(p.size()) : nullptr),
-    Qs_(psf.Qs_)
+    qs_
+    (
+        psf.qs_.valid()
+      ? new FunctionalDimensionedField<scalar, fvPatch>
+        (
+            psf.qs_(),
+            p,
+            mapper
+        )
+      : nullptr
+    ),
+    Qs_(psf.Qs_),
+    qsBar_(psf.qsBar_)
 {
     map(psf, mapper);
 }
@@ -268,8 +282,17 @@ coupledTemperatureFvPatchScalarField
         )
       : nullptr
     ),
-    qs_(psf.qs_, false),
-    Qs_(psf.Qs_)
+    qs_
+    (
+        psf.qs_.valid()
+      ? new FunctionalDimensionedField<scalar, fvPatch>
+        (
+            psf.qs_()
+        )
+      : nullptr
+    ),
+    Qs_(psf.Qs_),
+    qsBar_(psf.qsBar_)
 {}
 
 
@@ -308,9 +331,9 @@ void Foam::coupledTemperatureFvPatchScalarField::map
     mapper(valueFraction(), ptf.valueFraction(), scalar(0));
 
     // Map the heat flux, if present
-    if (ptf.qs_.valid())
+    if (qs_.valid())
     {
-        mapper(qs_(), ptf.qs_());
+        qs_->map(ptf.qs_(), mapper);
     }
 
     if (h_.valid())
@@ -340,12 +363,9 @@ void Foam::coupledTemperatureFvPatchScalarField::reset
 {
     mixedFvPatchScalarField::reset(ptf);
 
-    const coupledTemperatureFvPatchScalarField& tiptf =
-        refCast<const coupledTemperatureFvPatchScalarField>(ptf);
-
-    if (tiptf.qs_.valid())
+    if (qs_.valid())
     {
-        qs_().reset(tiptf.qs_());
+        qs_->reset();
     }
 
     if (h_.valid())
@@ -414,6 +434,10 @@ void Foam::coupledTemperatureFvPatchScalarField::updateCoeffs()
     if (qs_.valid())
     {
         sumq += qs_();
+    }
+    else if (Qs_ != 0)
+    {
+        sumq += qsBar_;
     }
 
     tmp<scalarField> kappa;
@@ -539,13 +563,13 @@ void Foam::coupledTemperatureFvPatchScalarField::write
         writeEntry(os, "qrPrevious", qrPrevious_);
     }
 
-    if (Qs_ != 0)
+    if (qs_.valid())
+    {
+        writeEntry(os, qs_());
+    }
+    else if (Qs_ != 0)
     {
         writeEntry(os, "Qs", Qs_);
-    }
-    else if (qs_.valid())
-    {
-        writeEntry(os, "qs", qs_());
     }
 
     if (h_.valid())

@@ -114,10 +114,13 @@ class coupledTemperatureFvPatchScalarField
         autoPtr<FunctionalDimensionedField<scalar, fvPatch>> h_;
 
         //- Optional source heat flux [W/m^2]
-        autoPtr<scalarField> qs_;
+        autoPtr<FunctionalDimensionedField<scalar, fvPatch>> qs_;
 
         //- Optional heat source [W]
         scalar Qs_;
+
+        //- Optional source uniform heat flux (Qs/A) [W/m^2]
+        scalar qsBar_;
 
 
 protected:
