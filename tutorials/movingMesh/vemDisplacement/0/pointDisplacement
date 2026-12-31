@@ -1,0 +1,46 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  dev
+     \\/     M anipulation  |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       pointVectorField;
+    object      pointDisplacement;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+dimensions      [0 1 0 0 0 0 0];
+
+internalField   uniform (0 0 0);
+
+boundaryField
+{
+    inner
+    {
+        type            angularOscillatingDisplacement;
+        origin          (0 0 0);
+        axis            (0 0 1);
+        angle0          0;
+        amplitude       1.0471975511965976;
+        omega           1.5707963267948966;
+        value           uniform (0 0 0);
+    }
+
+    outer
+    {
+        type            fixedValue;
+        value           uniform (0 0 0);
+    }
+
+    ends
+    {
+        type            calculated;
+    }
+}
+
+
+// ************************************************************************* //

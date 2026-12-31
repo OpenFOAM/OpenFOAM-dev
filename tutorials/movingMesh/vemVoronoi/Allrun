@@ -1,0 +1,20 @@
+#!/bin/sh
+set -eu
+cd "$(dirname "$0")"
+: "${WM_PROJECT_USER_DIR:?Load OpenFOAM-dev first}"
+mkdir -p "$WM_PROJECT_USER_DIR/run"
+d=$(mktemp -d "$WM_PROJECT_USER_DIR/run/vemVoronoi-XXXXXXXX")
+python3 generate.py "$d/cases"
+d="$d/cases"
+echo "$d"
+for c in affine twist; do
+    cd "$d/$c"
+    checkMesh -time 0 > log.initial
+    grep 'Mesh OK' log.initial
+    foamRun -solver movingMesh > log.motion 2>&1 || { tail -35 log.motion; exit 1; }
+    checkMesh -time 1: > log.check
+    if [ "$c" = twist ]; then n=16; else n=1; fi
+    test "$(grep -c 'Mesh OK' log.check)" -eq "$n"
+    echo "$c: $n moving frames passed"
+    foamToVTK -useTimeName -polyhedra all -ascii -noFaceZones > log.vtk 2>&1
+done

@@ -1,0 +1,13 @@
+FoamFile
+{
+version 2.0;
+format ascii;
+class polyBoundaryMesh;
+object boundary;
+}
+3
+(
+inner { type wall; nFaces 48; startFace 976; }
+outer { type wall; nFaces 48; startFace 1024; }
+ends { type wall; nFaces 256; startFace 1072; }
+)

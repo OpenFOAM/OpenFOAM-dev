@@ -1,0 +1,39 @@
+/*--------------------------------*- C++ -*----------------------------------*\
+  =========                 |
+  \\      /  F ield         | OpenFOAM: The Open Source CFD Toolbox
+   \\    /   O peration     | Website:  https://openfoam.org
+    \\  /    A nd           | Version:  dev
+     \\/     M anipulation  |
+\*---------------------------------------------------------------------------*/
+FoamFile
+{
+    format      ascii;
+    class       dictionary;
+    object      dynamicMeshDict;
+}
+// * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
+
+mover
+{
+    type                vemDisplacement;
+    libs                ("libpointMeshMovers.so");
+
+    poisson             0.3;
+    sizePower           1;
+    tolerance           1e-11;
+    maxCuts             5;
+
+    protectedPatches    (inner);
+    wallRange           0.45;
+    wallBoost           8;
+    thicknessTolerance  0.3;
+    thicknessAction     warn;
+
+    rotationPatch       inner;
+    origin              (0 0 0);
+    axis                (0 0 1);
+    maxAngle            15;
+}
+
+
+// ************************************************************************* //

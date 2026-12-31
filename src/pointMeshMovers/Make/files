@@ -23,6 +23,8 @@ displacement/displacement/displacement_pointMeshMover.C
 displacement/layered/layeredDisplacement_pointMeshMover.C
 displacement/layered/pointEdgeStructuredWalk.C
 displacement/linear/linearDisplacement_pointMeshMover.C
+displacement/vem/vemElasticity.C
+displacement/vem/vemDisplacement_pointMeshMover.C
 
 displacementComponent/displacementComponent_pointMeshMover.C
 

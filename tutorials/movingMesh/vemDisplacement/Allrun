@@ -1,0 +1,14 @@
+#!/bin/sh
+set -eu
+: "${WM_PROJECT_USER_DIR:?Source OpenFOAM-dev/etc/bashrc first}"
+src=$(cd "$(dirname "$0")" && pwd)
+mkdir -p "$WM_PROJECT_USER_DIR/run"
+dest=$(mktemp -d "$WM_PROJECT_USER_DIR/run/vemCycle-XXXXXXXX")
+cp -R "$src/0" "$src/constant" "$src/system" "$dest/"
+cd "$dest"
+echo "Case: $dest"
+foamRun -solver movingMesh > log.motion 2>&1 || { tail -45 log.motion; exit 1; }
+grep -E 'VEM accepted|VEM minV' log.motion
+checkMesh -time 1,2,3,4 > log.check 2>&1
+grep 'Mesh OK' log.check
+test "$(grep -c 'Mesh OK' log.check)" -eq 4
